@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamBox Onboarding</title>
+<style>
+:root{
+  --bg:#f5f4f8; --surface:#ffffff; --surface2:#efedf4; --ink:#1f2130; --muted:#5d6070;
+  --line:#dad7e3; --accent:#5b45b0; --accent-ink:#ffffff; --accent-soft:#ebe6fa;
+  --ok:#1d7a3e; --ok-soft:#e1f3e7; --bad:#b4362c; --bad-soft:#fbe5e2; --warn:#8a5a00; --warn-soft:#fdf1d6;
+  --helper:#b0570f; --helper-soft:#fdebdc; --node:#ffffff; --code-bg:#fbfaf7;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,"Cascadia Code","Consolas","Menlo",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15161c; --surface:#1e2029; --surface2:#272a35; --ink:#e8e7ee; --muted:#a4a7b5;
+    --line:#3a3d4a; --accent:#a796f0; --accent-ink:#14121c; --accent-soft:#2c2645;
+    --ok:#5cc983; --ok-soft:#1b3326; --bad:#f08a80; --bad-soft:#3a2120; --warn:#e6b450; --warn-soft:#3a2f17;
+    --helper:#f0a36a; --helper-soft:#3b2a1c; --node:#252833; --code-bg:#1a1b22; --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#15161c; --surface:#1e2029; --surface2:#272a35; --ink:#e8e7ee; --muted:#a4a7b5;
+    --line:#3a3d4a; --accent:#a796f0; --accent-ink:#14121c; --accent-soft:#2c2645;
+    --ok:#5cc983; --ok-soft:#1b3326; --bad:#f08a80; --bad-soft:#3a2120; --warn:#e6b450; --warn-soft:#3a2f17;
+    --helper:#f0a36a; --helper-soft:#3b2a1c; --node:#252833; --code-bg:#1a1b22; --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+p code, li code, td code, label code, .fb code, h3 code, summary code, .tile code{background:var(--surface2);padding:.05em .3em;border-radius:4px}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em}
+h2{font-size:1.55rem}
+h3{font-size:1.15rem;margin-top:1.4em}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--ink)}
+
+/* Kopfzeile */
+header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.top-inner{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:8px;margin-right:auto}
+.brand .logo{width:26px;height:26px;border-radius:7px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;color:var(--accent-ink);font-size:.8rem}
+.top-meta{display:flex;gap:10px;align-items:center;font-size:.88rem;color:var(--muted)}
+.pbar{width:120px;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.pbar>div{height:100%;background:var(--accent);width:0;transition:width .4s}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.45em .9em;border-radius:8px;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.small{padding:.25em .6em;min-height:32px;font-size:.88rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+nav.chapters{max-width:1080px;margin:0 auto;padding:0 16px 8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+nav.chapters button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:99px;padding:.3em .85em;font-size:.88rem;white-space:nowrap;min-height:36px}
+nav.chapters button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+nav.chapters button .chk{display:inline-block;margin-left:4px;font-weight:700}
+
+main{max-width:1080px;margin:0 auto;padding:22px 16px 80px}
+section.chapter{display:none}
+section.chapter.active{display:block}
+.chap-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.time{font-size:.85rem;background:var(--accent-soft);color:var(--ink);border-radius:99px;padding:.2em .7em;white-space:nowrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+.card.task{border-left:5px solid var(--accent)}
+.card.star{border-left:5px solid var(--warn)}
+.card h3:first-child,.card h4:first-child{margin-top:0}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);margin-bottom:4px}
+.card.star .tag{color:var(--warn)}
+.done-badge{display:none;font-size:.8rem;font-weight:700;color:var(--ok);margin-left:6px}
+.is-done>.done-badge{display:inline}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.note{background:var(--surface2);border-radius:10px;padding:12px 14px;margin:12px 0}
+.merke{border:2px solid var(--accent);border-radius:12px;padding:14px 16px;margin:16px 0;background:var(--surface)}
+.merke>b:first-child{color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.next-row{display:flex;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap}
+
+/* E-Mail */
+.mail{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;margin:16px 0}
+.mail .mh{background:var(--surface2);padding:10px 16px;font-size:.9rem;border-bottom:1px solid var(--line)}
+.mail .mh div{display:flex;gap:8px}
+.mail .mh span:first-child{color:var(--muted);min-width:62px}
+.mail .mb{padding:14px 18px}
+.mail .mb p{margin:.5em 0}
+.ticket{border:1px dashed var(--bad);background:var(--bad-soft);color:var(--ink);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:.95rem}
+.ticket b{color:var(--bad)}
+
+/* Feedback */
+.fb{margin-top:10px;padding:10px 12px;border-radius:8px;display:none;font-size:.95rem}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb.hint{background:var(--warn-soft);color:var(--warn)}
+.fb b{color:inherit}
+.fblist{margin:6px 0 0;padding-left:20px}
+
+/* MC */
+.mc{display:grid;gap:8px;margin-top:10px}
+.mc button{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:.6em .9em;min-height:44px}
+.mc button:hover:not(:disabled){border-color:var(--accent)}
+.mc button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.mc button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.mc button:disabled{cursor:default}
+
+/* Song-Karten (Playlist) */
+.plwrap{background:var(--surface2);border-radius:12px;padding:14px;overflow-x:auto}
+.plrow{display:flex;align-items:flex-end;gap:8px;min-height:104px;padding-top:22px}
+.plempty{color:var(--muted);font-style:italic;align-self:center;padding:0 10px}
+.song{flex:0 0 auto;width:96px;text-align:center;position:relative}
+.song.new{animation:pop .3s ease-out}
+.song .cv{width:62px;height:62px;margin:0 auto;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.25rem;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.song .nm{font-size:.8rem;margin-top:4px;font-weight:600;word-break:break-word;line-height:1.2}
+.song .mk{position:absolute;top:-22px;left:0;right:0;font-size:.72rem;font-weight:700;color:var(--accent);font-family:var(--mono)}
+.song.cur .cv{box-shadow:0 0 0 3px var(--surface2),0 0 0 6px var(--accent)}
+.song.cur .mk{color:var(--accent)}
+.song.gone{opacity:.25}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.plcaption{font-size:.8rem;color:var(--muted);margin-bottom:2px;font-weight:600}
+.counter{font-family:var(--mono);font-size:1.4rem;font-weight:700;color:var(--accent)}
+
+/* Spielplatz */
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.ctrl input[type=text]{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:.4em .6em;min-height:40px;width:160px}
+.ctrl .btn.m{font-family:var(--mono);font-size:.86rem}
+.ctrlgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.ctrlgroup .lbl{font-size:.78rem;color:var(--muted);width:92px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+@media (max-width:520px){.ctrlgroup .lbl{width:100%}}
+.ret{font-family:var(--mono);background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px;display:flex;align-items:center}
+.log{font-family:var(--mono);font-size:.84rem;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:200px;overflow:auto;white-space:pre-wrap}
+.log .ok{color:var(--ok)} .log .bad{color:var(--bad)} .log .info{color:var(--muted)}
+.todo{list-style:none;padding:0;margin:8px 0 0}
+.todo li{padding:6px 0 6px 30px;position:relative;border-bottom:1px dashed var(--line)}
+.todo li:last-child{border-bottom:0}
+.todo li::before{content:"";position:absolute;left:4px;top:10px;width:16px;height:16px;border:2px solid var(--line);border-radius:4px}
+.todo li.ok::before{content:"✓";border-color:var(--ok);background:var(--ok);color:#fff;font-size:12px;line-height:14px;text-align:center;font-weight:700}
+.todo li.ok{color:var(--muted)}
+
+/* Tabellen */
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--surface2)}
+.tblwrap{overflow-x:auto}
+select{border:1px solid var(--line);border-radius:8px;padding:.35em .5em;min-height:40px;background:var(--surface);max-width:100%}
+select.ok{border-color:var(--ok);background:var(--ok-soft)}
+select.bad{border-color:var(--bad);background:var(--bad-soft)}
+
+/* Vorhersage-Optionen */
+.minilist{display:inline-flex;gap:4px;align-items:center;font-family:var(--mono);font-size:.85rem;flex-wrap:wrap}
+.minilist i{font-style:normal;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--surface)}
+.minilist i.c{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);font-weight:700}
+
+/* Code */
+pre.code{font-family:var(--mono);font-size:.88rem;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;line-height:1.6;margin:10px 0;tab-size:4}
+pre.code .cm{color:var(--muted)}
+pre.code .kw{color:var(--accent);font-weight:600}
+input.gap{font-family:var(--mono);font-size:.88rem;border:none;border-bottom:2px solid var(--accent);background:var(--accent-soft);color:var(--ink);padding:1px 4px;border-radius:4px 4px 0 0;min-width:4ch}
+input.gap:focus{outline:2px solid var(--accent);outline-offset:1px}
+input.gap.ok{border-bottom-color:var(--ok);background:var(--ok-soft)}
+input.gap.bad{border-bottom-color:var(--bad);background:var(--bad-soft)}
+.gapnum{font-size:.68rem;vertical-align:super;color:var(--accent);font-weight:700;margin-right:1px;font-family:var(--sans)}
+details.tip{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0;background:var(--surface)}
+details.tip summary{cursor:pointer;font-weight:600;color:var(--warn)}
+.blockbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.out{font-family:var(--mono);font-size:.86rem;background:#111;color:#d6f5d6;border-radius:8px;padding:10px 12px;white-space:pre-wrap;min-height:60px;display:none}
+.out.show{display:block}
+
+/* Knotenbild (statisch) */
+.chainwrap{background:var(--surface2);border-radius:12px;padding:10px;overflow-x:auto}
+svg text{font-family:var(--sans)}
+svg .mono{font-family:var(--mono)}
+
+/* Implementationsdiagramm */
+.dgwrap{overflow-x:auto;border-radius:12px;background:var(--surface2);padding:10px}
+.dg{position:relative;width:100%;min-width:780px;aspect-ratio:1000/640;container-type:inline-size}
+.dg svg{position:absolute;inset:0;width:100%;height:100%}
+.dg .box{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.dg .sep{stroke:var(--ink);stroke-width:1.2}
+.dg .ttl{font-weight:700;font-size:17px;fill:var(--ink)}
+.dg .st{font-size:12px;fill:var(--muted)}
+.dg .mem{font-family:var(--mono);font-size:12.5px;fill:var(--ink)}
+.dg .asc{stroke:var(--ink);stroke-width:1.6;fill:none}
+.dg .ah{fill:var(--ink)}
+.dg .tp{fill:var(--surface);stroke:var(--ink);stroke-width:1.2;stroke-dasharray:5 3}
+.dg .tpt{font-family:var(--mono);font-size:12px;font-style:italic;fill:var(--ink)}
+.dg .note{font-size:12px;fill:var(--muted);font-style:italic}
+.zone{position:absolute;border:2px dashed var(--accent);border-radius:7px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:clamp(8px,1.12vw,12px);font-size:1.12cqw;color:var(--muted);padding:0 3px;white-space:nowrap;overflow:hidden;text-align:center;line-height:1.15;cursor:pointer;transition:background .15s}
+.zone.hover,.zone.armed:hover{background:var(--warn-soft);border-color:var(--warn)}
+.zone.filled{border-style:solid;color:var(--ink);background:var(--surface)}
+.zone.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.zone.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:50px;padding:10px;border:1px dashed var(--line);border-radius:10px;background:var(--surface)}
+.tile{font-family:var(--mono);font-size:.84rem;border:1px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 10px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;min-height:36px;display:inline-flex;align-items:center}
+.tile.sel{outline:3px solid var(--warn);outline-offset:1px}
+.tile.ghost{position:fixed;z-index:100;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:.95}
+.tile.placed{visibility:hidden}
+
+/* Zeiger-Simulator */
+.missions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.missions button{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:.3em .7em;font-size:.86rem;min-height:36px}
+.missions button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.missions button.done::after{content:" ✓";font-weight:700}
+.missions button.star{border-color:var(--warn)}
+.simwrap{background:var(--surface2);border-radius:12px;padding:8px;overflow-x:auto;position:relative}
+#simSvg{display:block}
+.ptrsvg .nbox{fill:var(--node);stroke:var(--ink);stroke-width:1.8}
+.ptrsvg .nfield{fill:var(--surface2);stroke:var(--ink);stroke-width:1.8;cursor:pointer}
+.ptrsvg .nfield:hover{fill:var(--warn-soft)}
+.ptrsvg .nfield.sel{fill:var(--warn);}
+.ptrsvg .ntext{font-size:13px;font-weight:700;fill:var(--ink)}
+.ptrsvg .node{cursor:pointer}
+.ptrsvg .node.target:hover .nbox{stroke:var(--warn);stroke-width:3.5}
+.ptrsvg .node.garbage{opacity:.3}
+.ptrsvg .gtext{font-size:11px;fill:var(--bad);font-weight:700}
+.ptrsvg .arr{stroke:var(--ink);stroke-width:1.8;fill:none}
+.ptrsvg .arr.v{stroke:var(--accent)}
+.ptrsvg .arr.h{stroke:var(--helper)}
+.ptrsvg .vbox{fill:var(--surface);stroke:var(--accent);stroke-width:2;cursor:pointer}
+.ptrsvg .vbox.h{stroke:var(--helper)}
+.ptrsvg .vbox.sel{fill:var(--warn-soft);stroke:var(--warn);stroke-width:3}
+.ptrsvg .vbox.off{stroke-dasharray:4 3;cursor:not-allowed}
+.ptrsvg .vname{font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--accent);pointer-events:none}
+.ptrsvg .vname.h{fill:var(--helper)}
+.ptrsvg .vnull{font-family:var(--mono);font-size:11px;fill:var(--muted);pointer-events:none}
+.ptrsvg .slash{stroke:var(--ink);stroke-width:1.6}
+.ptrsvg .slash,.ptrsvg .ntext,.ptrsvg .gtext,.ptrsvg .arr{pointer-events:none}
+.ptrsvg .grp{font-size:12px;fill:var(--muted);font-weight:700}
+.simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.simbar .btn.m{font-family:var(--mono);font-size:.84rem}
+.simhint{font-size:.9rem;min-height:1.6em;margin-top:6px;color:var(--muted)}
+.simhint b{color:var(--warn)}
+.codepanel{font-family:var(--mono);font-size:.85rem;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:70px;white-space:pre-wrap}
+.codepanel .ln{color:var(--muted);user-select:none;margin-right:8px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:var(--ink)}
+.legend .lv::before{background:var(--accent)}
+.legend .lh::before{background:var(--helper)}
+
+/* Doku-Schublade */
+.drawer{position:fixed;inset:0;z-index:50;display:none}
+.drawer.open{display:block}
+.drawer .shade{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.drawer .panel{position:absolute;right:0;top:0;bottom:0;width:min(600px,100%);background:var(--surface);overflow:auto;padding:18px 18px 40px;box-shadow:-4px 0 20px rgba(0,0,0,.2)}
+.doc-m{border-top:1px solid var(--line);padding:8px 0}
+.doc-m .sig{font-family:var(--mono);font-weight:700;font-size:.92rem}
+.doc-m .kind{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+
+/* Ergebnis + Download */
+.result{border:2px solid var(--accent);border-radius:14px;padding:18px;background:var(--surface)}
+.result .rhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.result .big{font-size:2rem;font-weight:800;color:var(--accent)}
+.result table td:nth-child(2),.result table th:nth-child(2){text-align:right;white-space:nowrap}
+.dl{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;background:var(--surface)}
+.dl.open{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.dl .lock{font-size:2rem}
+.dl ul{text-align:left;display:inline-block;margin:8px 0}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface)}
+.namebox{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.namebox input{border:1px solid var(--line);border-radius:8px;padding:.45em .7em;min-height:44px;flex:1 1 240px;background:var(--surface)}
+.plan{list-style:none;padding:0;margin:0}
+.plan li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:7px 0}
+@media (max-width:520px){
+  body{font-size:16px}
+  .card{padding:14px 14px}
+  .pbar{width:70px}
+  .brand span.full{display:none}
+  h2{font-size:1.3rem}
+}
+@media print{
+  header.top,nav.chapters,.next-row,.noprint{display:none!important}
+  section.chapter{display:none!important}
+  section#k6{display:block!important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><span class="logo" aria-hidden="true">▶</span><span>StreamBox<span class="full"> · Onboarding Liste</span></span></div>
+    <div class="top-meta">
+      <span id="elapsed" title="Arbeitszeit seit dem Start">0 Min.</span>
+      <div class="pbar" title="Fortschritt"><div id="pbar"></div></div>
+      <span id="ptext">0 %</span>
+    </div>
+    <button class="btn small" id="docBtn">📄 Lastenheft</button>
+  </div>
+  <nav class="chapters" id="nav"></nav>
+</header>
+
+<main>
+
+<!-- ============ START ============ -->
+<section class="chapter" id="k0" data-title="Start">
+  <div class="chap-head"><h2>Willkommen im Entwicklerteam von StreamBox</h2></div>
+  <p>Ihr habt die <b>Queue</b> im Wartezimmer kennengelernt und in der Statisten-Kartei gemerkt, wo sie an ihre Grenzen kommt: Mittendrin einfügen oder gezielt löschen geht nur mit viel Umschichten. Heute bekommt ihr einen <b>echten Auftrag</b>: Die Musik-App <b>StreamBox</b> braucht eine neue Datenstruktur für ihre Playlists, die <b>Liste</b>.</p>
+  <p>Dieses Onboarding dauert etwa <b>90 Minuten</b>. Am Ende schaltet ihr das <b>BlueJ-Projekt</b> frei, in dem ihr die Liste fertig programmiert.</p>
+  <div class="card">
+    <h3>Dein Name</h3>
+    <div class="namebox"><input id="nameInput" type="text" placeholder="Vorname Nachname" autocomplete="off"><button class="btn primary" id="startBtn">Onboarding starten</button></div>
+    <p class="muted small" style="margin:.6em 0 0">Dein Fortschritt wird in diesem Browser gespeichert. Wenn du die Seite schließt, öffne dieselbe Datei im selben Browser wieder.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Ablauf (ca. 90 Min.)</h3>
+      <ul class="plan">
+        <li><span>1 · Der Auftrag</span><span class="muted">10 Min.</span></li>
+        <li><span>2 · Listen-Spielplatz</span><span class="muted">15 Min.</span></li>
+        <li><span>3 · Implementationsdiagramm</span><span class="muted">15 Min.</span></li>
+        <li><span>4 · Zeiger-Simulator</span><span class="muted">25 Min.</span></li>
+        <li><span>5 · Java: einfache Methoden</span><span class="muted">20 Min.</span></li>
+        <li><span>6 · Abnahme + Download</span><span class="muted">5 Min.</span></li>
+        <li><span>★ Mission concat, Block E (für Schnelle)</span><span class="muted">+15 Min.</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Spielregeln</h3>
+      <ul style="padding-left:20px;margin:0">
+        <li>Arbeitet zu zweit an einem Gerät oder allein, aber jede/r füllt das eigene Onboarding aus.</li>
+        <li>Erst selbst nachdenken, dann Tipps aufklappen.</li>
+        <li>Das <b>Lastenheft</b> (Dokumentation der Klasse <code>List</code>) öffnet ihr jederzeit oben rechts.</li>
+        <li>Das BlueJ-Projekt wird erst frei, wenn die Missionen 1 bis 6 im Simulator und die Java-Blöcke A bis D erledigt sind.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KAPITEL 1 ============ -->
+<section class="chapter" id="k1" data-title="1 Auftrag">
+  <div class="chap-head"><h2>1 · Der Auftrag</h2><span class="time">ca. 10 Min.</span></div>
+  <div class="mail">
+    <div class="mh">
+      <div><span>Von:</span><b>Lena Vogt, CTO · StreamBox GmbH</b></div>
+      <div><span>An:</span>Entwicklerteam Informatik-LK</div>
+      <div><span>Betreff:</span>Auftrag „Playlist 2.0“</div>
+    </div>
+    <div class="mb">
+      <p>Hallo Team,</p>
+      <p>willkommen an Bord! Unsere App hat ein Problem: Die Playlists sind intern als <b>Queue</b> programmiert. Abspielen klappt, aber unsere Nutzerinnen und Nutzer wollen mehr: einen Song mitten in die Playlist schieben, einen Song gezielt löschen, zum Anfang zurückspringen. Mit einer Queue ist das ein Albtraum, seht euch das Ticket unten an.</p>
+      <p>Wir brauchen deshalb eine eigene <b>Listenklasse</b>. Damit unser Code mit dem Rest der Branche zusammenpasst, muss sie <b>exakt</b> die Schnittstelle <code>List&lt;ContentType&gt;</code> aus unserem <b>Lastenheft</b> erfüllen. Wie ihr das intern löst, ist euer Job.</p>
+      <p><b>Ablauf:</b> (1) Einarbeitung mit diesem Onboarding, (2) Implementierung im BlueJ-Projekt, das ihr am Ende herunterladet, (3) Abnahme durch unseren automatischen Testtreiber. Erst wenn alles grün ist, geht „Playlist 2.0“ live.</p>
+      <p>Viele Grüße<br>Lena</p>
+    </div>
+  </div>
+
+  <div class="ticket"><b>Bug-Ticket #417:</b> Nutzerin möchte den Song „Perfect“ aus ihrer Playlist löschen. Die Queue erlaubt aber nur Zugriff auf den <i>vordersten</i> Song. Der Support hat es geschafft, braucht dafür aber sehr viele Methodenaufrufe.</div>
+
+  <div class="card task" id="t_k1_q">
+    <span class="tag">Aufgabe 1.1</span><span class="done-badge">✓ erledigt</span>
+    <h3>Stellt das Ticket nach</h3>
+    <p>Die Playlist ist eine <code>Queue&lt;String&gt; q</code>. Entfernt „Perfect“, sodass die übrigen Songs danach <b>in der ursprünglichen Reihenfolge</b> in der Queue stehen. Ihr habt nur zwei Werkzeuge:</p>
+    <div class="plwrap"><div class="plcaption">Queue q (vorne ist links)</div><div id="qView"></div></div>
+    <div class="ctrl">
+      <button class="btn" id="qRot">↻ nach hinten: <code>q.enqueue(q.front()); q.dequeue();</code></button>
+      <button class="btn" id="qDel">✕ <code>q.dequeue();</code></button>
+      <button class="btn small" id="qReset">Neu starten</button>
+    </div>
+    <div class="ctrl"><span class="muted small">Methodenaufrufe bisher:</span> <span class="counter" id="qCount">0</span></div>
+    <div class="fb" id="fb_k1_q"></div>
+  </div>
+
+  <div class="card task" id="t_k1_mc">
+    <span class="tag">Aufgabe 1.2</span><span class="done-badge">✓ erledigt</span>
+    <h3>Was genau fehlt der Queue?</h3>
+    <div class="mc" data-mc="k1_mc"></div>
+    <div class="fb" id="fb_k1_mc"></div>
+  </div>
+
+  <div class="merke"><b>Die Idee der Liste:</b> Die Objekte stehen wie bei der Queue in einer Reihe. Zusätzlich gibt es einen beweglichen „Finger“, das <b>aktuelle Objekt</b> (in der App: der gerade gewählte Song ▶). Man kann ihn an den Anfang setzen (<code>toFirst()</code>), eins weiterrücken (<code>next()</code>) und dann <b>an genau dieser Stelle</b> lesen, ersetzen, einfügen oder löschen.<br>
+  Für das Ticket bräuchte man mit einer Liste nur: <code>toFirst(); next(); next(); remove();</code>, also <b>4</b> Aufrufe.</div>
+
+  <div class="card task" id="t_k1_map">
+    <span class="tag">Aufgabe 1.3 · Lastenheft lesen</span><span class="done-badge">✓ erledigt</span>
+    <h3>Welche Methode braucht die App wofür?</h3>
+    <p>Öffnet das <b>📄 Lastenheft</b> (oben rechts) und ordnet jeder Funktion der App die passende Methode der Klasse <code>List</code> zu.</p>
+    <div class="tblwrap"><table id="mapTable"></table></div>
+    <div class="blockbar"><button class="btn primary" id="chk_map">Prüfen</button></div>
+    <div class="fb" id="fb_k1_map"></div>
+  </div>
+  <div class="next-row"><button class="btn" data-go="k0">← Zurück</button><button class="btn primary" data-go="k2">Weiter zum Spielplatz →</button></div>
+</section>
+
+<!-- ============ KAPITEL 2 ============ -->
+<section class="chapter" id="k2" data-title="2 Spielplatz">
+  <div class="chap-head"><h2>2 · Der Listen-Spielplatz</h2><span class="time">ca. 15 Min.</span></div>
+  <p>Bevor ihr die Liste baut, testet ihr ein fertiges Exemplar als <b>Blackbox</b>: Ihr seht nur, <i>was</i> die Methoden tun, nicht <i>wie</i>. Jeder Klick erzeugt den Java-Aufruf im Protokoll. Das aktuelle Objekt ist mit <b>▶ current</b> markiert.</p>
+
+  <div class="card">
+    <div class="plwrap"><div class="plcaption">List&lt;String&gt; playlist</div><div id="pgView"></div></div>
+    <div class="plwrap" style="margin-top:8px"><div class="plcaption">List&lt;String&gt; partyMix (für <code>concat</code>)</div><div id="pgView2"></div></div>
+    <div class="ctrl"><input type="text" id="pgInput" placeholder="Songtitel, z. B. Flowers" autocomplete="off"><span class="muted small">← Parameter für insert, append, setContent</span></div>
+    <div class="ctrlgroup"><span class="lbl">Bewegen</span>
+      <button class="btn m" data-pg="toFirst">toFirst()</button><button class="btn m" data-pg="toLast">toLast()</button><button class="btn m" data-pg="next">next()</button></div>
+    <div class="ctrlgroup"><span class="lbl">Anfragen</span>
+      <button class="btn m" data-pg="hasAccess">hasAccess()</button><button class="btn m" data-pg="isEmpty">isEmpty()</button><button class="btn m" data-pg="getContent">getContent()</button></div>
+    <div class="ctrlgroup"><span class="lbl">Verändern</span>
+      <button class="btn m" data-pg="append">append(…)</button><button class="btn m" data-pg="insert">insert(…)</button><button class="btn m" data-pg="setContent">setContent(…)</button><button class="btn m" data-pg="remove">remove()</button><button class="btn m" data-pg="concat">concat(partyMix)</button></div>
+    <div class="ctrlgroup"><span class="lbl">Neu</span>
+      <button class="btn small" id="pgReset">playlist leeren</button><button class="btn small" id="pgReset2">partyMix neu füllen</button></div>
+    <div class="ctrl"><span class="muted small">Rückgabewert:</span><div class="ret" id="pgRet">–</div></div>
+    <div class="log" id="pgLog"></div>
+  </div>
+
+  <div class="card task" id="t_k2_list">
+    <span class="tag">Aufgabe 2.1 · Testprotokoll</span>
+    <p class="small muted" style="margin-top:0">Die Punkte haken sich automatisch ab. Beobachtet bei jedem Punkt genau, was mit <b>▶ current</b> passiert.</p>
+    <ul class="todo" id="pgTodo">
+      <li data-t="pg1">Baut die Playlist <b>Flowers, Houdini, Shivers</b> (genau in dieser Reihenfolge).</li>
+      <li data-t="pg2">Macht „Shivers“ zum aktuellen Objekt und lest es mit einer <b>Anfrage</b> aus.</li>
+      <li data-t="pg3">Fügt „Levitating“ <b>zwischen</b> Flowers und Houdini ein.</li>
+      <li data-t="pg4">Ruft <code>next()</code> auf, wenn das <b>letzte</b> Objekt aktuell ist. Fragt danach mit <code>hasAccess()</code> nach.</li>
+      <li data-t="pg5">Ruft <code>insert(…)</code> auf, wenn es <b>kein</b> aktuelles Objekt gibt (Liste nicht leer). Was passiert?</li>
+      <li data-t="pg6">Löscht ein Objekt <b>in der Mitte</b> mit <code>remove()</code>. Welches Objekt ist danach aktuell?</li>
+      <li data-t="pg7">Löscht das <b>letzte</b> Objekt mit <code>remove()</code>. Gibt es danach ein aktuelles Objekt?</li>
+      <li data-t="pg8">Hängt den <code>partyMix</code> mit <code>concat</code> an. Was passiert mit dem partyMix?</li>
+    </ul>
+  </div>
+
+  <div id="predList"></div>
+
+  <div class="merke"><b>Sonderfälle laut Lastenheft:</b> <code>next()</code> am Ende ⇒ kein aktuelles Objekt mehr. <code>remove()</code> ⇒ der <b>Nachfolger</b> wird aktuell (beim letzten Objekt: keins). <code>insert(x)</code> fügt <b>vor</b> dem aktuellen Objekt ein, ohne aktuelles Objekt passiert nichts (Ausnahme: leere Liste). <code>append</code>, <code>insert</code> und <code>concat</code> verändern das aktuelle Objekt <b>nicht</b>.</div>
+  <div class="next-row"><button class="btn" data-go="k1">← Zurück</button><button class="btn primary" data-go="k3">Weiter: unter der Haube →</button></div>
+</section>
+
+<!-- ============ KAPITEL 3 ============ -->
+<section class="chapter" id="k3" data-title="3 Diagramm">
+  <div class="chap-head"><h2>3 · Unter der Haube: Knoten und Verweise</h2><span class="time">ca. 15 Min.</span></div>
+  <p>Wie die Queue speichert auch die Liste ihre Objekte in einer <b>Kette aus Knoten</b> (wie Waggons eines Zuges). Jeder Knoten (<code>ListNode</code>) hält <b>ein</b> Inhaltsobjekt und einen Verweis <code>next</code> auf den nächsten Knoten. Die Liste selbst kennt nur drei Knoten direkt: den ersten (<code>first</code>), den letzten (<code>last</code>) und den aktuellen (<code>current</code>).</p>
+  <div class="chainwrap"><svg class="ptrsvg" id="staticChain" viewBox="0 0 760 170" width="760" height="170" role="img" aria-label="Knotenkette mit first, current und last"></svg></div>
+  <p class="small muted">Objektdiagramm der Playlist <i>Flowers, Houdini, Shivers</i> mit <code>current</code> auf Houdini. Der Schrägstrich bedeutet <code>next == null</code>: Hier endet die Kette.</p>
+
+  <div class="card task" id="t_k3_mc1">
+    <span class="tag">Aufgabe 3.1</span><span class="done-badge">✓ erledigt</span>
+    <h3>Wozu braucht die Liste den Verweis <code>last</code>?</h3>
+    <div class="mc" data-mc="k3_mc1"></div>
+    <div class="fb" id="fb_k3_mc1"></div>
+  </div>
+
+  <div class="card task" id="t_k3_dg">
+    <span class="tag">Aufgabe 3.2 · Implementationsdiagramm</span><span class="done-badge">✓ erledigt</span>
+    <h3>Vervollständigt das Implementationsdiagramm</h3>
+    <p>Zieht die Kärtchen in die gestrichelten Felder (oder: Kärtchen antippen, dann Feld antippen). Ein Kärtchen aus einem Feld zurückholen: Feld antippen. Nicht alle Kärtchen werden gebraucht!</p>
+    <div class="note small" style="margin-top:0"><b>Konvention (wie im Abitur):</b> Verweise auf andere Objekte stehen als <b>Pfeil</b>, und der <b>Attributname</b> steht am Pfeil. Im Implementationsdiagramm gibt es <b>keine Multiplizitäten</b> (die gehören ins Entwurfsdiagramm). Der Typparameter einer generischen Klasse steht in einem <b>gestrichelten Feld oben rechts</b>. <code>-</code> heißt private, <code>+</code> heißt public.</div>
+    <div class="dgwrap"><div class="dg" id="dg"></div></div>
+    <div class="bank" id="bank"></div>
+    <div class="blockbar"><button class="btn primary" id="dgCheck">Prüfen</button><button class="btn small" id="dgSol" disabled>Lösung zeigen</button><button class="btn small" id="dgReset">Alle Kärtchen zurück</button><span class="muted small" id="dgInfo"></span></div>
+    <div class="fb" id="fb_k3_dg"></div>
+  </div>
+
+  <div class="card task" id="t_k3_mc2">
+    <span class="tag">Aufgabe 3.3</span><span class="done-badge">✓ erledigt</span>
+    <h3>Warum ist <code>ListNode</code> eine <i>private innere</i> Klasse?</h3>
+    <div class="mc" data-mc="k3_mc2"></div>
+    <div class="fb" id="fb_k3_mc2"></div>
+  </div>
+  <div class="next-row"><button class="btn" data-go="k2">← Zurück</button><button class="btn primary" data-go="k4">Weiter zum Zeiger-Simulator →</button></div>
+</section>
+
+<!-- ============ KAPITEL 4 ============ -->
+<section class="chapter" id="k4" data-title="4 Simulator">
+  <div class="chap-head"><h2>4 · Der Zeiger-Simulator</h2><span class="time">ca. 25 Min.</span></div>
+  <p>Jetzt programmiert ihr <code>append</code>, <code>insert</code> und <code>remove</code> <b>mit der Maus</b>: Ihr biegt die Verweise Schritt für Schritt um, der Simulator schreibt den passenden Java-Code mit. Das ist genau der Code, den ihr später in BlueJ braucht.</p>
+  <div class="note small">
+    <b>So geht's:</b> ① Klickt auf den <b>Ursprung</b> eines Verweises: eine Variable oben (z. B. <code>first</code>) oder das rechte <b>next-Feld</b> eines Knotens. ② Klickt dann auf den <b>Zielknoten</b> oder auf <b>„→ null“</b>. Wenn ihr fertig seid: <b>„Methode beenden“</b>.<br>
+    Ein Knoten, auf den kein Verweis mehr zeigt, ist <b>verloren</b> (🗑): Ihn räumt der Garbage Collector weg. Ihr erreicht Knoten nur über eine Variable direkt oder über deren <code>getNextNode()</code>.
+  </div>
+  <div class="card task" id="t_k4_sim">
+    <div class="missions" id="missionBar"></div>
+    <h3 id="mTitle" style="margin-top:4px"></h3>
+    <p id="mText"></p>
+    <div class="simwrap"><svg class="ptrsvg" id="simSvg" width="900" height="300"></svg></div>
+    <div class="legend"><span>next-Verweis eines Knotens</span><span class="lv">Attribut der Liste</span><span class="lh">lokale Hilfsvariable</span></div>
+    <div class="simbar" id="simActions"></div>
+    <div class="simhint" id="simHint"></div>
+    <div class="grid2" style="margin-top:8px">
+      <div><div class="plcaption">Euer Code (wird mitgeschrieben)</div><div class="codepanel" id="simCode"></div></div>
+      <div><div class="plcaption">Ziel nach Methodenende</div><div class="note small" id="mGoal" style="margin:0"></div></div>
+    </div>
+    <div class="simbar">
+      <button class="btn primary" id="simFinish">✓ Methode beenden</button>
+      <button class="btn" id="simUndo">↶ Rückgängig</button>
+      <button class="btn small" id="simRestart">Mission neu starten</button>
+    </div>
+    <div class="fb" id="fb_sim"></div>
+  </div>
+  <div class="card task" id="t_k4_mc">
+    <span class="tag">Aufgabe 4.2 · Nachdenken</span><span class="done-badge">✓ erledigt</span>
+    <h3>Warum brauchen <code>insert</code> und <code>remove</code> den Vorgänger von <code>current</code>?</h3>
+    <div class="mc" data-mc="k4_mc"></div>
+    <div class="fb" id="fb_k4_mc"></div>
+  </div>
+  <div class="next-row"><button class="btn" data-go="k3">← Zurück</button><button class="btn primary" data-go="k5">Weiter zu Java →</button></div>
+</section>
+
+<!-- ============ KAPITEL 5 ============ -->
+<section class="chapter" id="k5" data-title="5 Java">
+  <div class="chap-head"><h2>5 · Java: die einfachen Methoden</h2><span class="time">ca. 20 Min.</span></div>
+  <p>Jetzt wird aus dem Diagramm Code. Füllt die Lücken und klickt auf <b>Prüfen</b>. Leerzeichen und ein vorangestelltes <code>this.</code> sind egal, Groß-/Kleinschreibung und Semikolons nicht! <code>ContentType</code> ist der Platzhalter für den Inhaltstyp, in der App also <code>Song</code>.</p>
+  <div id="gapBlocks"></div>
+  <div class="card task" id="t_k5_run">
+    <span class="tag">Testlauf</span>
+    <h3>Testprogramm ausführen (simuliert)</h3>
+    <p>Sobald die Blöcke A bis D stimmen, könnt ihr dieses Programm „ausführen“. Überlegt vorher, was ausgegeben wird.</p>
+    <pre class="code" id="codeMain"></pre>
+    <div class="blockbar"><button class="btn primary" id="runBtn" disabled>▶ Ausführen</button><span class="muted small" id="runHint">erst Block A bis D lösen</span></div>
+    <div class="out" id="runOut"></div>
+  </div>
+  <div id="starBlock"></div>
+  <div class="next-row"><button class="btn" data-go="k4">← Zurück</button><button class="btn primary" data-go="k6">Weiter zur Abnahme →</button></div>
+</section>
+
+<!-- ============ KAPITEL 6 ============ -->
+<section class="chapter" id="k6" data-title="6 Abnahme">
+  <div class="chap-head"><h2>6 · Abnahme und Download</h2><span class="time">ca. 5 Min.</span></div>
+  <p class="noprint">Letzter Check: Es zählt jeweils die <b>erste</b> Antwort.</p>
+  <div id="quizList" class="noprint"></div>
+  <div class="card task noprint" id="t_k6_ref">
+    <span class="tag">Reflexion</span><span class="done-badge">✓ erledigt</span>
+    <h3>In eigenen Worten</h3>
+    <p>Welcher Fall war im Simulator am kniffligsten und warum? Was müsst ihr beim Programmieren von <code>remove</code> besonders beachten?</p>
+    <textarea id="refText" placeholder="Deine Antwort …"></textarea>
+    <div class="muted small" id="refCount">0 Zeichen (mind. 80)</div>
+  </div>
+
+  <h3 class="noprint">Phase 2: Euer Auftrag in BlueJ</h3>
+  <div class="dl noprint" id="dlBox"></div>
+  <div class="card noprint">
+    <h3 style="margin-top:0">Was im Projekt auf euch wartet</h3>
+    <div class="tblwrap"><table>
+      <tr><th>TODO</th><th>Methode</th><th>Hilfe</th></tr>
+      <tr><td colspan="3"><b>Teil A · Klasse <code>List</code></b> (fertig: alles aus Kapitel 5)</td></tr>
+      <tr><td>A1</td><td><code>getPrevious(ListNode pNode)</code>: private Hilfsmethode, liefert den Vorgänger</td><td>Schleife mit Hilfszeiger <code>laeufer</code></td></tr>
+      <tr><td>A2</td><td><code>insert(ContentType pContent)</code></td><td>Missionen 2 und 3</td></tr>
+      <tr><td>A3</td><td><code>remove()</code></td><td>Missionen 4, 5 und 6</td></tr>
+      <tr><td>A4 ★</td><td><code>concat(List&lt;ContentType&gt; pList)</code></td><td>Mission 7</td></tr>
+      <tr><td colspan="3"><b>Teil B · Klasse <code>Playlist</code></b> (benutzt nur die Methoden der Liste)</td></tr>
+      <tr><td>B1</td><td><code>anzahlSongs()</code></td><td>Muster: <code>gesamtdauer()</code></td></tr>
+      <tr><td>B2</td><td><code>suche(String pTitel)</code></td><td>Durchlauf mit vorzeitigem <code>return</code></td></tr>
+      <tr><td>B3</td><td><code>sortiertEinfuegen(Song pSong)</code></td><td>Statisten-Kartei: alphabetisch einsortieren</td></tr>
+      <tr><td>B4</td><td><code>entferneAlleVon(String pInterpret)</code></td><td>Achtung bei <code>remove</code> und <code>next</code>!</td></tr>
+      <tr><td>B5 ★</td><td><code>mischen()</code></td><td>Shuffle mit <code>concat</code></td></tr>
+    </table></div>
+    <p class="small" style="margin-bottom:0"><b>Abnahme:</b> Rechtsklick auf <code>Testtreiber</code> → <code>main</code>. Ein Fenster zeigt alle 51 Testfälle grün oder rot, mit Hinweis auf die Fehlerstelle. Die Demo <code>StreamBoxStart</code> zeigt die Playlist im Einsatz.</p>
+  </div>
+
+  <h3>Deine Ergebniskarte</h3>
+  <p class="noprint">Mach einen <b>Screenshot</b> der Karte (iPad: Seitentaste + Lautstärke hoch; Windows: <code>Win + Umschalt + S</code>) und lade ihn in itslearning hoch. Alternativ: <button class="btn small" onclick="window.print()">Als PDF drucken</button></p>
+  <div class="result" id="resultCard"></div>
+  <div class="next-row"><button class="btn" data-go="k5">← Zurück</button><button class="btn small" id="resetAll">Alles zurücksetzen</button></div>
+</section>
+
+</main>
+
+<!-- Lastenheft -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="shade" id="drawerShade"></div>
+  <div class="panel" role="dialog" aria-label="Lastenheft">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">📄 Lastenheft: <code>List&lt;ContentType&gt;</code></h2><button class="btn small" id="docClose">Schließen ✕</button></div>
+    <p class="small">Objekte der generischen Klasse <code>List</code> verwalten beliebig viele, linear angeordnete Objekte vom Typ <code>ContentType</code>. Auf höchstens ein Listenobjekt, das <b>aktuelle Objekt</b>, kann jeweils zugegriffen werden. Wenn eine Liste leer ist, vollständig durchlaufen wurde oder das aktuelle Objekt am Ende der Liste gelöscht wurde, gibt es kein aktuelles Objekt. Das erste oder das letzte Objekt einer Liste können durch einen Auftrag zum aktuellen Objekt gemacht werden. Außerdem kann das dem aktuellen Objekt folgende Listenobjekt zum neuen aktuellen Objekt werden. Das aktuelle Objekt kann gelesen, verändert oder gelöscht werden. Außerdem kann vor dem aktuellen Objekt ein Listenobjekt eingefügt werden.</p>
+    <div id="docList"></div>
+    <p class="small muted" style="margin-top:16px">Text nach der Dokumentation zur Klasse <code>List</code> der Materialien zum Zentralabitur Informatik NRW.</p>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+/* =====================================================================
+   Speicher und Grundfunktionen
+   ===================================================================== */
+var KEY = "listeTutorial_StreamBox_SchlossNeuhaus_v1";
+var S = {name:"", start:null, done:{}, hints:{}, solved:{}, shown:{}, tries:{}, gapVals:{}, mcFirst:{}, ref:"",
+         chapter:"k0", qCount:0, dg:{}, dgTries:0, sim:{}, simMission:"m1", maps:{}};
+try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); for (var k in o) S[k] = o[k]; } } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function fb(id, cls, html){ var el=$(id); if(!el) return; el.className="fb show "+cls; el.innerHTML=html; }
+var TEACHER = /lehrkraft/i.test(location.hash);
+
+/* =====================================================================
+   Aufgabenliste und Fortschritt
+   ===================================================================== */
+var TASKS = {
+  k1:["k1_q","k1_mc","k1_map"],
+  k2:["pg1","pg2","pg3","pg4","pg5","pg6","pg7","pg8","pr1","pr2","pr3"],
+  k3:["k3_mc1","k3_dg","k3_mc2"],
+  k4:["m1","m2","m3","m4","m5","m6","k4_mc"],
+  k5:["blkA","blkB","blkC","blkD"],
+  k6:["q1","q2","q3","q4","q5","q6","q7","q8","k6_ref"],
+  star:["m7","blkE"]
+};
+var CHAPNAMES = {k1:"1 · Auftrag",k2:"2 · Spielplatz",k3:"3 · Diagramm",k4:"4 · Zeiger-Simulator",k5:"5 · Java",k6:"6 · Quiz + Reflexion"};
+var MAIN_CH = ["k1","k2","k3","k4","k5","k6"];
+function markDone(id){
+  if (S.done[id]) return;
+  S.done[id] = true; save();
+  var c = $("t_"+id); if (c) c.classList.add("is-done");
+  refreshProgress();
+}
+function refreshProgress(){
+  var tot=0, d=0;
+  MAIN_CH.forEach(function(c){ TASKS[c].forEach(function(t){ tot++; if(S.done[t]) d++; }); });
+  var p = Math.round(100*d/tot);
+  $("pbar").style.width = p+"%"; $("ptext").textContent = p+" %";
+  buildNav();
+  document.querySelectorAll("#pgTodo li").forEach(function(li){ li.classList.toggle("ok", !!S.done[li.dataset.t]); });
+  for (var t in S.done){ var c=$("t_"+t); if(c) c.classList.add("is-done"); }
+  if (typeof renderMissionBar==="function") renderMissionBar();
+  if (typeof renderDownload==="function") renderDownload();
+  if (typeof renderResult==="function") renderResult();
+}
+
+/* =====================================================================
+   Navigation
+   ===================================================================== */
+var SECS = ["k0","k1","k2","k3","k4","k5","k6"];
+function chapterDone(c){ return TASKS[c] && TASKS[c].every(function(t){return S.done[t];}); }
+function buildNav(){
+  var n=$("nav"); n.innerHTML="";
+  SECS.forEach(function(id){
+    var b=document.createElement("button");
+    b.textContent = $(id).dataset.title;
+    if (chapterDone(id)) { var s=document.createElement("span"); s.className="chk"; s.textContent="✓"; b.appendChild(s); }
+    if (S.chapter===id) b.className="active";
+    b.onclick=function(){ go(id); };
+    n.appendChild(b);
+  });
+}
+function go(id){
+  if (id!=="k0" && !S.name){ id="k0"; setTimeout(function(){ $("nameInput").focus(); $("nameInput").placeholder="Bitte zuerst den Namen eintragen"; },0); }
+  S.chapter=id; save();
+  SECS.forEach(function(s){ $(s).classList.toggle("active", s===id); });
+  buildNav(); window.scrollTo(0,0);
+  if (id==="k4" && typeof simRender==="function") simRender();
+  if (id==="k6"){ renderDownload(); renderResult(); }
+}
+document.querySelectorAll("[data-go]").forEach(function(b){ b.onclick=function(){ go(b.dataset.go); }; });
+$("nameInput").value = S.name || "";
+$("startBtn").onclick=function(){
+  var v=$("nameInput").value.trim();
+  if (v.length<2){ $("nameInput").focus(); return; }
+  S.name=v; if(!S.start) S.start=Date.now(); save(); go("k1");
+};
+$("nameInput").addEventListener("keydown",function(e){ if(e.key==="Enter") $("startBtn").click(); });
+function tick(){
+  if (!S.start){ $("elapsed").textContent="0 Min."; return; }
+  $("elapsed").textContent=Math.floor((Date.now()-S.start)/60000)+" Min.";
+}
+setInterval(tick, 20000);
+
+/* =====================================================================
+   Lastenheft (Dokumentation List)
+   ===================================================================== */
+var DOC = [
+  ["Konstruktor","List()","Eine leere Liste wird erzeugt."],
+  ["Anfrage","boolean isEmpty()","Die Anfrage liefert den Wert <code>true</code>, wenn die Liste keine Objekte enthält, sonst liefert sie den Wert <code>false</code>."],
+  ["Anfrage","boolean hasAccess()","Die Anfrage liefert den Wert <code>true</code>, wenn es ein aktuelles Objekt gibt, sonst liefert sie den Wert <code>false</code>."],
+  ["Auftrag","void next()","Falls die Liste nicht leer ist, es ein aktuelles Objekt gibt und dieses nicht das letzte Objekt der Liste ist, wird das dem aktuellen Objekt in der Liste folgende Objekt zum aktuellen Objekt, andernfalls gibt es nach Ausführung des Auftrags kein aktuelles Objekt, d. h. <code>hasAccess()</code> liefert den Wert <code>false</code>."],
+  ["Auftrag","void toFirst()","Falls die Liste nicht leer ist, wird das erste Objekt der Liste aktuelles Objekt. Ist die Liste leer, geschieht nichts."],
+  ["Auftrag","void toLast()","Falls die Liste nicht leer ist, wird das letzte Objekt der Liste aktuelles Objekt. Ist die Liste leer, geschieht nichts."],
+  ["Anfrage","ContentType getContent()","Falls es ein aktuelles Objekt gibt (<code>hasAccess() == true</code>), wird das aktuelle Objekt zurückgegeben, andernfalls (<code>hasAccess() == false</code>) gibt die Anfrage den Wert <code>null</code> zurück."],
+  ["Auftrag","void setContent(ContentType pContent)","Falls es ein aktuelles Objekt gibt (<code>hasAccess() == true</code>) und <code>pContent</code> ungleich <code>null</code> ist, wird das aktuelle Objekt durch <code>pContent</code> ersetzt. Sonst geschieht nichts."],
+  ["Auftrag","void insert(ContentType pContent)","Falls es ein aktuelles Objekt gibt (<code>hasAccess() == true</code>), wird ein neues Objekt vor dem aktuellen Objekt in die Liste eingefügt. Das aktuelle Objekt bleibt unverändert.<br>Wenn die Liste leer ist, wird <code>pContent</code> in die Liste eingefügt und es gibt weiterhin kein aktuelles Objekt (<code>hasAccess() == false</code>).<br>Falls es kein aktuelles Objekt gibt (<code>hasAccess() == false</code>) und die Liste nicht leer ist oder <code>pContent</code> gleich <code>null</code> ist, geschieht nichts."],
+  ["Auftrag","void append(ContentType pContent)","Falls <code>pContent</code> gleich <code>null</code> ist, geschieht nichts.<br>Ansonsten wird ein neues Objekt <code>pContent</code> am Ende der Liste eingefügt. Das aktuelle Objekt bleibt unverändert.<br>Wenn die Liste leer ist, wird das Objekt <code>pContent</code> in die Liste eingefügt und es gibt weiterhin kein aktuelles Objekt (<code>hasAccess() == false</code>)."],
+  ["Auftrag","void concat(List&lt;ContentType&gt; pList)","Falls es sich bei der Liste und <code>pList</code> um dasselbe Objekt handelt, <code>pList</code> gleich <code>null</code> oder eine leere Liste ist, geschieht nichts.<br>Ansonsten wird die Liste <code>pList</code> an die aktuelle Liste angehängt. Anschließend wird <code>pList</code> eine leere Liste. Das aktuelle Objekt bleibt unverändert. Insbesondere bleibt <code>hasAccess</code> identisch."],
+  ["Auftrag","void remove()","Wenn die Liste leer ist oder es kein aktuelles Objekt gibt (<code>hasAccess() == false</code>), geschieht nichts.<br>Falls es ein aktuelles Objekt gibt (<code>hasAccess() == true</code>), wird das aktuelle Objekt gelöscht und das Objekt hinter dem gelöschten Objekt wird zum aktuellen Objekt.<br>Wird das Objekt, das am Ende der Liste steht, gelöscht, gibt es kein aktuelles Objekt mehr."]
+];
+$("docList").innerHTML = DOC.map(function(d){ return '<div class="doc-m"><div class="kind">'+d[0]+'</div><div class="sig">'+d[1]+'</div><div>'+d[2]+'</div></div>'; }).join("");
+function openDoc(o){ $("drawer").classList.toggle("open",o); $("drawer").setAttribute("aria-hidden", o?"false":"true"); }
+$("docBtn").onclick=function(){openDoc(true);}; $("docClose").onclick=function(){openDoc(false);}; $("drawerShade").onclick=function(){openDoc(false);};
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") openDoc(false); });
+
+/* =====================================================================
+   Songs darstellen
+   ===================================================================== */
+var COLORS=["#5b45b0","#c2410c","#0f766e","#be185d","#1d4ed8","#4d7c0f","#9333ea","#b45309","#0e7490","#a21caf"];
+function colorOf(name){ var h=0; name=String(name); for(var i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0; return COLORS[h%COLORS.length]; }
+function songHTML(name, cls, mark){
+  var ini = String(name).replace(/[^A-Za-zÄÖÜäöü0-9]/g,"").slice(0,2) || "?";
+  return '<div class="song '+(cls||"")+'">'+(mark?'<div class="mk">'+mark+'</div>':'')+'<div class="cv" style="background:'+colorOf(name)+'">'+esc(ini)+'</div><div class="nm">'+esc(name)+'</div></div>';
+}
+function rowHTML(items, cur, emptyText, newIdx){
+  if (!items.length) return '<div class="plrow"><div class="plempty">'+(emptyText||"(leer)")+'</div></div>';
+  return '<div class="plrow">'+items.map(function(n,i){ return songHTML(n, (i===cur?"cur ":"")+(i===newIdx?"new":""), i===cur?"▶ current":""); }).join("")+'</div>';
+}
+
+/* =====================================================================
+   Multiple Choice (Kapitelaufgaben: so lange probieren, bis richtig)
+   ===================================================================== */
+var MC = {
+  k1_mc:{o:[["Ein Zugriff auf Objekte, die nicht vorne stehen: Man kann nur das vorderste Objekt lesen und entfernen.",1],["Eine Methode, um Objekte hinten anzuhängen.",0],["Die Queue kann keine Strings speichern.",0],["Die Queue ist zu langsam, weil sie intern ein Array benutzt.",0]],
+    ok:"Genau. Die Queue erlaubt nur den Zugriff auf <code>front()</code>. Alles dahinter erreicht man nur durch Umschichten.",
+    bad:"Nein. Schaut noch einmal, welche Methoden die Queue hat und welche Stelle sie erreichen."},
+  k3_mc1:{o:[["Damit append sofort hinten anhängen kann, ohne vorher durch die ganze Kette zu laufen.",1],["Weil man sonst nicht weiß, wo die Liste anfängt.",0],["Damit next() auch rückwärts laufen kann.",0],["Für nichts, last ist eigentlich überflüssig.",0]],
+    ok:"Richtig. Ohne <code>last</code> müsste <code>append</code> bei jedem Aufruf von <code>first</code> aus bis zum Ende laufen. Mit <code>last</code> dauert es immer gleich lang.",
+    bad:"Nicht ganz. Überlegt, was <code>append</code> tun müsste, wenn es nur <code>first</code> gäbe."},
+  k3_mc2:{o:[["Wer die Liste benutzt, arbeitet nur mit Inhaltsobjekten. Knoten und Verweise bleiben gekapselt, damit niemand die Kette von außen kaputtmachen kann.",1],["Weil Java nur eine öffentliche Klasse pro Projekt erlaubt.",0],["Damit die Liste schneller ist.",0],["Damit jeder Knoten auf alle anderen Knoten zugreifen kann.",0]],
+    ok:"Genau: Geheimnisprinzip. Die Playlist sieht nur Songs, nie Knoten. Deshalb liefert <code>getContent()</code> den Inhalt und nicht den Knoten.",
+    bad:"Nein. Denkt an die Kapselung: Was soll ein Benutzer der Liste sehen dürfen?"},
+  k4_mc:{o:[["Der Vorgänger muss seinen next-Verweis ändern, aber kein Knoten kennt seinen Vorgänger: Die Kette ist nur in eine Richtung verkettet.",1],["Weil current danach immer auf den Vorgänger zeigen muss.",0],["Weil der Inhalt des Vorgängers kopiert werden muss.",0],["Das ist nur bei der Queue nötig.",0]],
+    ok:"Richtig. Darum gibt es die Hilfsmethode <code>getPrevious</code>: Sie läuft von <code>first</code> aus los, bis der Nachfolger der gesuchte Knoten ist. Bei <i>n</i> Knoten dauert das bis zu <i>n</i> Schritte.",
+    bad:"Nicht ganz. Schaut im Simulator, welcher Verweis bei Mission 2 und 4 umgebogen werden musste."}
+};
+function shuffleIdx(n, seed){ var order=[]; for(var i=0;i<n;i++) order.push(i); for (var j=n-1;j>0;j--){ seed=(seed*9301+49297)%233280; var r=Math.floor(seed/233280*(j+1)); var t=order[j]; order[j]=order[r]; order[r]=t; } return order; }
+document.querySelectorAll("[data-mc]").forEach(function(host, n){
+  var id=host.dataset.mc, m=MC[id];
+  shuffleIdx(m.o.length, n*11+5).forEach(function(i){
+    var o=m.o[i], b=document.createElement("button"); b.innerHTML=o[0]; b.dataset.r=o[1];
+    b.onclick=function(){
+      if (S.done[id]) return;
+      if (S.mcFirst[id]===undefined){ S.mcFirst[id]=!!o[1]; save(); }
+      if (o[1]){ host.querySelectorAll("button").forEach(function(x){ x.disabled=true; }); b.classList.add("right"); fb("fb_"+id,"ok",m.ok); markDone(id); }
+      else { b.classList.add("wrong"); b.disabled=true; fb("fb_"+id,"bad",m.bad); }
+    };
+    host.appendChild(b);
+  });
+  if (S.done[id]){ host.querySelectorAll("button").forEach(function(x){ x.disabled=true; if(x.dataset.r==="1") x.classList.add("right"); }); fb("fb_"+id,"ok",m.ok); }
+});
+
+/* =====================================================================
+   Kapitel 1: Ticket mit der Queue nachstellen
+   ===================================================================== */
+var Q_START=["Flowers","Houdini","Perfect","Shivers","Zombie"], Q_GOAL="Flowers,Houdini,Shivers,Zombie";
+var qs = Q_START.slice(), qCalls=0, qFail=false;
+function qRender(newIdx){ $("qView").innerHTML = rowHTML(qs, -1, "(leer)", newIdx); $("qCount").textContent=qCalls; }
+$("qRot").onclick=function(){ if(!qs.length||S.done.k1_q) return; qs.push(qs.shift()); qCalls+=3; qRender(qs.length-1); qCheck(); };
+$("qDel").onclick=function(){
+  if(!qs.length||S.done.k1_q) return;
+  var x=qs.shift(); qCalls+=1; qRender();
+  if (x!=="Perfect"){ qFail=true; fb("fb_k1_q","bad","Oh nein, <b>"+esc(x)+"</b> wurde gelöscht! <code>dequeue()</code> entfernt immer das vorderste Objekt. Startet neu."); }
+  else qCheck();
+};
+$("qReset").onclick=function(){ if(S.done.k1_q) return; qs=Q_START.slice(); qCalls=0; qFail=false; $("fb_k1_q").className="fb"; qRender(); };
+function qCheck(){
+  if (qFail) return;
+  if (qs.join(",")===Q_GOAL){
+    S.qCount=qCalls; save();
+    fb("fb_k1_q","ok","Geschafft mit <b>"+qCalls+"</b> Methodenaufrufen"+(qCalls>13?" (es geht auch mit 13)":" – das ist das Minimum")+". Bei einer langen Playlist wären es noch viel mehr: Für jeden Song muss einmal umgeschichtet werden.");
+    markDone("k1_q");
+  } else if (qs.indexOf("Perfect")<0){
+    fb("fb_k1_q","hint","„Perfect“ ist weg. Jetzt muss die Reihenfolge wieder stimmen: Flowers vorne.");
+  }
+}
+if (S.done.k1_q){ qs=Q_GOAL.split(","); qCalls=S.qCount||13; fb("fb_k1_q","ok","Geschafft mit <b>"+qCalls+"</b> Methodenaufrufen."); }
+qRender();
+
+/* Zuordnung App-Funktion -> Methode */
+var MAP = [
+  ["Playlist von vorne abspielen","toFirst()"],
+  ["Song überspringen (zum nächsten)","next()"],
+  ["Anzeige „Gerade läuft: …“","getContent()"],
+  ["Prüfen, ob gerade überhaupt ein Song gewählt ist","hasAccess()"],
+  ["Neuen Song ans Ende der Playlist setzen","append(…)"],
+  ["Neuen Song direkt vor den gewählten schieben","insert(…)"],
+  ["Gewählten Song aus der Playlist löschen","remove()"],
+  ["Gewählten Song durch seine Remix-Version ersetzen","setContent(…)"],
+  ["Zwei Playlists zu einer zusammenführen","concat(…)"],
+  ["Prüfen, ob die Playlist leer ist","isEmpty()"]
+];
+var MAP_OPTS = ["toFirst()","toLast()","next()","hasAccess()","isEmpty()","getContent()","setContent(…)","insert(…)","append(…)","remove()","concat(…)"];
+$("mapTable").innerHTML = '<tr><th>Funktion der App</th><th>Methode der Liste</th></tr>'+MAP.map(function(r,i){
+  return '<tr><td>'+r[0]+'</td><td><select data-i="'+i+'"><option value="">– wählen –</option>'+MAP_OPTS.map(function(o){ return '<option'+(S.maps[i]===o?' selected':'')+'>'+o+'</option>'; }).join("")+'</select></td></tr>';
+}).join("");
+$("mapTable").querySelectorAll("select").forEach(function(s){ s.onchange=function(){ S.maps[s.dataset.i]=s.value; save(); s.classList.remove("ok","bad"); }; });
+$("chk_map").onclick=function(){
+  var ok=0;
+  $("mapTable").querySelectorAll("select").forEach(function(s){ var r=s.value===MAP[s.dataset.i][1]; s.classList.toggle("ok",r); s.classList.toggle("bad",!r); if(r) ok++; });
+  if (ok===MAP.length){ fb("fb_k1_map","ok","Alles richtig! Das sind die Methoden, die ihr implementieren werdet."); markDone("k1_map"); }
+  else fb("fb_k1_map","bad",ok+" von "+MAP.length+" richtig. Tipp: <code>insert</code> fügt <b>vor</b> dem aktuellen Objekt ein, <code>append</code> immer am Ende. Lest im Lastenheft nach.");
+};
+if (S.done.k1_map) $("mapTable").querySelectorAll("select").forEach(function(s){ s.classList.add("ok"); });
+
+/* =====================================================================
+   Kapitel 2: Listen-Spielplatz (Blackbox nach Abi-Dokumentation)
+   ===================================================================== */
+var PM_START=["Mr. Brightside","Party Rock"];
+var pg={items:[], cur:-1, pm:PM_START.slice(), log:[], lastNextAtEnd:false};
+function pgL(s, cls){ pg.log.push(cls?'<span class="'+cls+'">'+s+'</span>':s); if (pg.log.length>60) pg.log.shift(); }
+function pgRender(newIdx){
+  $("pgView").innerHTML = rowHTML(pg.items, pg.cur, "(leere Liste)", newIdx);
+  $("pgView2").innerHTML = rowHTML(pg.pm, -1, "(leere Liste)");
+  var lg=$("pgLog"); lg.innerHTML = pg.log.length? pg.log.join("\n") : '<span class="info">// Hier erscheinen eure Methodenaufrufe als Java-Code.</span>';
+  lg.scrollTop = lg.scrollHeight;
+}
+function pgArg(){ var v=$("pgInput").value.trim(); return v ? v : null; }
+function pgArgText(v){ return v===null ? "null" : '"'+esc(v)+'"'; }
+function lc(a){ return a.map(function(x){ return String(x).toLowerCase(); }).join("|"); }
+function pgRet(v, isBool){ $("pgRet").textContent = v===undefined ? "– (Auftrag, kein Rückgabewert)" : (v===null ? "null" : (isBool? String(v) : '"'+v+'"')); }
+function pgDo(op){
+  var it=pg.items, has=pg.cur>=0, n=it.length, newIdx, v, note="";
+  var wasLast = has && pg.cur===n-1, wasMid = has && pg.cur>0 && pg.cur<n-1;
+  switch(op){
+    case "toFirst": if(n) pg.cur=0; else note="Liste leer: nichts passiert"; pgL("playlist.toFirst();"+(note?'   <span class="info">// '+note+'</span>':"")); pgRet(); break;
+    case "toLast": if(n) pg.cur=n-1; else note="Liste leer: nichts passiert"; pgL("playlist.toLast();"+(note?'   <span class="info">// '+note+'</span>':"")); pgRet(); break;
+    case "next":
+      if (has){ pg.cur = pg.cur+1<n ? pg.cur+1 : -1; if (wasLast){ pg.lastNextAtEnd=true; note="Ende erreicht: kein aktuelles Objekt mehr"; } }
+      else note="kein aktuelles Objekt: nichts passiert";
+      pgL("playlist.next();"+(note?'   <span class="info">// '+note+'</span>':"")); pgRet(); break;
+    case "hasAccess": v=has; pgL("playlist.hasAccess();   <span class=\"ok\">// liefert "+v+"</span>"); pgRet(v,true);
+      if (!v && pg.lastNextAtEnd) markDone("pg4"); break;
+    case "isEmpty": v=!n; pgL("playlist.isEmpty();   <span class=\"ok\">// liefert "+v+"</span>"); pgRet(v,true); break;
+    case "getContent": v=has?it[pg.cur]:null; pgL("playlist.getContent();   <span class=\"ok\">// liefert "+(v===null?"null":'"'+esc(v)+'"')+"</span>"); pgRet(v);
+      if (v && v.toLowerCase()==="shivers") markDone("pg2"); break;
+    case "append": v=pgArg();
+      if (v===null){ pgL("playlist.append(null);   <span class=\"info\">// null: nichts passiert</span>"); }
+      else { it.push(v); newIdx=it.length-1; pgL("playlist.append("+pgArgText(v)+");"+(has?"":'   <span class="info">// current bleibt null</span>')); }
+      pgRet(); break;
+    case "insert": v=pgArg();
+      if (v===null){ pgL("playlist.insert(null);   <span class=\"info\">// null: nichts passiert</span>"); }
+      else if (has){ it.splice(pg.cur,0,v); newIdx=pg.cur; pg.cur++; pgL("playlist.insert("+pgArgText(v)+");   <span class=\"info\">// vor dem aktuellen Objekt</span>"); }
+      else if (!n){ it.push(v); newIdx=0; pgL("playlist.insert("+pgArgText(v)+");   <span class=\"info\">// leere Liste: eingefuegt, current bleibt null</span>"); }
+      else { pgL("playlist.insert("+pgArgText(v)+");   <span class=\"bad\">// kein aktuelles Objekt: nichts passiert!</span>"); markDone("pg5"); }
+      pgRet(); break;
+    case "setContent": v=pgArg();
+      if (v!==null && has){ it[pg.cur]=v; newIdx=pg.cur; pgL("playlist.setContent("+pgArgText(v)+");"); }
+      else pgL("playlist.setContent("+pgArgText(v)+");   <span class=\"info\">// "+(v===null?"null":"kein aktuelles Objekt")+": nichts passiert</span>");
+      pgRet(); break;
+    case "remove":
+      if (has){
+        var gone=it[pg.cur]; it.splice(pg.cur,1); if (pg.cur>=it.length) pg.cur=-1;
+        pgL("playlist.remove();   <span class=\"info\">// \""+esc(gone)+"\" geloescht, "+(pg.cur>=0?"jetzt aktuell: \""+esc(it[pg.cur])+"\"":"kein aktuelles Objekt mehr")+"</span>");
+        if (wasMid) markDone("pg6");
+        if (wasLast) markDone("pg7");
+      } else pgL("playlist.remove();   <span class=\"info\">// kein aktuelles Objekt: nichts passiert</span>");
+      pgRet(); break;
+    case "concat":
+      if (pg.pm.length){ var start=it.length; Array.prototype.push.apply(it, pg.pm); pg.pm=[]; newIdx=start; pgL("playlist.concat(partyMix);   <span class=\"info\">// partyMix ist jetzt leer, current unveraendert</span>"); markDone("pg8"); }
+      else pgL("playlist.concat(partyMix);   <span class=\"info\">// partyMix leer: nichts passiert</span>");
+      pgRet(); break;
+  }
+  if (op!=="hasAccess" && op!=="next") { if (op!=="isEmpty" && op!=="getContent") pg.lastNextAtEnd = false; }
+  if (lc(it)==="flowers|houdini|shivers") markDone("pg1");
+  for (var i=0;i+2<it.length;i++){ if (lc([it[i],it[i+1],it[i+2]])==="flowers|levitating|houdini") markDone("pg3"); }
+  pgRender(newIdx);
+}
+document.querySelectorAll("[data-pg]").forEach(function(b){ b.onclick=function(){ pgDo(b.dataset.pg); }; });
+$("pgInput").addEventListener("keydown",function(e){ if(e.key==="Enter") pgDo("append"); });
+$("pgReset").onclick=function(){ pg.items=[]; pg.cur=-1; pg.lastNextAtEnd=false; pgL("playlist = new List&lt;String&gt;();", "info"); pgRet(); pgRender(); };
+$("pgReset2").onclick=function(){ pg.pm=PM_START.slice(); pgL("partyMix = new List&lt;String&gt;(); // ... wieder mit 2 Songs gefuellt", "info"); pgRender(); };
+pgRender();
+
+/* Vorhersagen */
+var PRED = [
+  {id:"pr1", code:'List&lt;String&gt; l = <span class="kw">new</span> List&lt;String&gt;();\nl.append("A");\nl.append("B");\nl.append("C");\nl.toFirst();\nl.next();\nl.insert("X");',
+   o:[["A,X,*B,C",1],["A,*X,B,C",0],["A,B,*X,C",0],["A,*B,X,C",0]],
+   e:"<code>insert</code> fügt <b>vor</b> dem aktuellen Objekt ein, das aktuelle Objekt (B) bleibt aktuell."},
+  {id:"pr2", code:'<span class="cm">// l enthaelt A, B, C, D (kein aktuelles Objekt)</span>\nl.toFirst();\nl.next();\nl.remove();\nl.remove();',
+   o:[["A,*D",1],["A,D",0],["*A,D",0],["A,*C,D",0]],
+   e:"Erstes <code>remove</code> löscht B, C wird aktuell. Zweites <code>remove</code> löscht C, D wird aktuell."},
+  {id:"pr3", code:'<span class="cm">// l enthaelt A, B, C (kein aktuelles Objekt)</span>\nl.toLast();\nl.next();\nl.insert("X");\nl.append("Y");\nl.toFirst();\nl.remove();',
+   o:[["*B,C,Y",1],["*B,C,X,Y",0],["*X,B,C,Y",0],["B,C,Y",0]],
+   e:"Nach <code>next()</code> am Ende gibt es kein aktuelles Objekt, also bewirkt <code>insert(\"X\")</code> nichts. Y wird angehängt, dann wird A gelöscht und B aktuell."}
+];
+function miniList(spec){
+  var parts=spec.split(","), hasCur=spec.indexOf("*")>=0;
+  return '<span class="minilist">'+parts.map(function(p){ var c=p.charAt(0)==="*"; return '<i class="'+(c?"c":"")+'">'+esc(c?p.slice(1):p)+'</i>'; }).join("")+'<span class="muted small">'+(hasCur?"&nbsp;(umrandet = aktuell)":"&nbsp;kein aktuelles Objekt")+'</span></span>';
+}
+PRED.forEach(function(p,n){
+  var d=document.createElement("div"); d.className="card task"; d.id="t_"+p.id;
+  d.innerHTML='<span class="tag">Aufgabe 2.'+(n+2)+' · Vorhersage</span><span class="done-badge">✓ erledigt</span><h3 style="margin-top:0">Wie sieht die Liste danach aus?</h3><pre class="code">'+p.code+'</pre><div class="mc"></div><div class="fb" id="fb_'+p.id+'"></div>';
+  $("predList").appendChild(d);
+  var mc=d.querySelector(".mc");
+  shuffleIdx(p.o.length, n*13+7).forEach(function(i){
+    var o=p.o[i], b=document.createElement("button"); b.innerHTML=miniList(o[0]); b.dataset.r=o[1];
+    b.onclick=function(){
+      if (S.done[p.id]) return;
+      if (S.mcFirst[p.id]===undefined){ S.mcFirst[p.id]=!!o[1]; save(); }
+      if (o[1]){ mc.querySelectorAll("button").forEach(function(x){ x.disabled=true; }); b.classList.add("right"); fb("fb_"+p.id,"ok","<b>Richtig.</b> "+p.e); markDone(p.id); }
+      else { b.classList.add("wrong"); b.disabled=true; fb("fb_"+p.id,"bad","Noch nicht. Tipp: Probiert die Befehlsfolge im Spielplatz oben aus."); }
+    };
+    mc.appendChild(b);
+  });
+  if (S.done[p.id]){ mc.querySelectorAll("button").forEach(function(x){ x.disabled=true; if(x.dataset.r==="1") x.classList.add("right"); }); fb("fb_"+p.id,"ok","<b>Richtig.</b> "+p.e); }
+});
+
+/* =====================================================================
+   Zeigerbild (SVG) – gemeinsam fuer statisches Bild und Simulator
+   ===================================================================== */
+var NS="http://www.w3.org/2000/svg";
+var NW=112, NH=40, NC=82, SLOT=150, X0=24, ROWY=[130,228], VY=26, VH=30;
+function el(tag, attrs, parent, text){
+  var e=document.createElementNS(NS, tag);
+  for (var a in attrs) e.setAttribute(a, attrs[a]);
+  if (text!==undefined) e.textContent=text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function nodePos(n){ return {x: X0 + n.slot*SLOT, y: ROWY[n.row||0]}; }
+function varWidth(name){ return Math.max(58, name.length*8.2+18); }
+function defs(svg){
+  var d=el("defs",{},svg);
+  [["ah","var(--ink)"],["ahv","var(--accent)"],["ahh","var(--helper)"]].forEach(function(m){
+    var mk=el("marker",{id:m[0]+svg.id, viewBox:"0 0 10 10", refX:"9", refY:"5", markerWidth:"8", markerHeight:"8", orient:"auto-start-reverse"},d);
+    el("path",{d:"M0,0 L10,5 L0,10 z", style:"fill:"+m[1]},mk);
+  });
+}
+/* Zeichnet Zustand st = {nodes:{id:{label,next,slot,row}}, vars:{name:id|null|undefined}}
+   opts: {varDefs:[{name,x,helper}], interactive, sel, garbage:{id:true}, groups:[{x,text}]} */
+function drawState(svg, st, opts){
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  defs(svg);
+  var maxX=0, hasRow1=false;
+  for (var id in st.nodes){ var p=nodePos(st.nodes[id]); maxX=Math.max(maxX,p.x+NW); if (st.nodes[id].row) hasRow1=true; }
+  opts.varDefs.forEach(function(v){ maxX=Math.max(maxX, v.x+varWidth(v.name)); });
+  var W=Math.max(maxX+60, 400), H=hasRow1? 300 : 215;
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  (opts.groups||[]).forEach(function(g){ el("text",{x:g.x, y:ROWY[0]-12, class:"grp"},svg,g.text); });
+  var gArr=el("g",{},svg), gNodes=el("g",{},svg), gVars=el("g",{},svg);
+  // Knoten
+  Object.keys(st.nodes).forEach(function(id){
+    var n=st.nodes[id], p=nodePos(n), garbage=opts.garbage && opts.garbage[id];
+    var g=el("g",{class:"node"+(garbage?" garbage":"")+(opts.interactive && !garbage?" target":""), "data-id":id},gNodes);
+    el("rect",{x:p.x, y:p.y, width:NC, height:NH, rx:5, class:"nbox"},g);
+    var t=n.label.length>10? n.label.slice(0,9)+"…" : n.label;
+    el("text",{x:p.x+NC/2, y:p.y+NH/2+5, "text-anchor":"middle", class:"ntext"},g,t);
+    var f=el("rect",{x:p.x+NC, y:p.y, width:NW-NC, height:NH, rx:3, class:"nfield"+(opts.sel && opts.sel.type==="next" && opts.sel.id===id?" sel":""), "data-field":id},g);
+    if (n.next===null) el("line",{x1:p.x+NC+5, y1:p.y+NH-5, x2:p.x+NW-5, y2:p.y+5, class:"slash"},g);
+    else el("circle",{cx:p.x+NC+(NW-NC)/2, cy:p.y+NH/2, r:3.5, style:"fill:var(--ink);pointer-events:none"},g);
+    if (garbage) el("text",{x:p.x+NW/2, y:p.y+NH+16, "text-anchor":"middle", class:"gtext"},g,"🗑 verloren");
+    if (opts.interactive) el("title",{},f,"next-Verweis von „"+n.label+"“");
+  });
+  // next-Pfeile
+  Object.keys(st.nodes).forEach(function(id){
+    var n=st.nodes[id]; if (n.next===null || !st.nodes[n.next]) return;
+    var s=nodePos(n), t=nodePos(st.nodes[n.next]), d, sx=s.x+NC+(NW-NC)/2;
+    var same=(n.row||0)===(st.nodes[n.next].row||0);
+    var between = same && t.x>s.x && Object.keys(st.nodes).some(function(o){ var on=st.nodes[o]; return (on.row||0)===(n.row||0) && on.slot>n.slot && on.slot<st.nodes[n.next].slot; });
+    if (between) d="M"+sx+","+(s.y+NH)+" C"+sx+","+(s.y+NH+50)+" "+(t.x+NC/2)+","+(t.y+NH+50)+" "+(t.x+NC/2)+","+(t.y+NH+1);
+    else if (same && t.x>s.x) d="M"+(s.x+NW)+","+(s.y+NH/2)+" L"+(t.x-1)+","+(t.y+NH/2);
+    else if (same) d="M"+sx+","+(s.y+NH)+" C"+sx+","+(s.y+NH+55)+" "+(t.x+NC/2)+","+(t.y+NH+55)+" "+(t.x+NC/2)+","+(t.y+NH+1);
+    else if ((st.nodes[n.next].row||0) > (n.row||0)) d="M"+sx+","+(s.y+NH)+" C"+sx+","+(s.y+NH+40)+" "+(t.x+NC/2)+","+(t.y-40)+" "+(t.x+NC/2)+","+(t.y-1);
+    else d="M"+(s.x+NW)+","+(s.y+NH/2)+" C"+(s.x+NW+40)+","+(s.y+NH/2)+" "+(t.x+NC/2)+","+(t.y+NH+45)+" "+(t.x+NC/2)+","+(t.y+NH+1);
+    el("path",{d:d, class:"arr"+(opts.garbage&&opts.garbage[id]?" gar":""), "marker-end":"url(#ah"+svg.id+")", style:opts.garbage&&opts.garbage[id]?"opacity:.3":""},gArr);
+  });
+  // Variablen
+  opts.varDefs.forEach(function(v){
+    var w=varWidth(v.name), val=st.vars[v.name], cls=v.helper?" h":"";
+    var sel=opts.sel && opts.sel.type==="var" && opts.sel.name===v.name;
+    var g=el("g",{"data-var":v.name},gVars);
+    el("rect",{x:v.x, y:VY, width:w, height:VH, rx:6, class:"vbox"+cls+(sel?" sel":"")+(val===undefined?" off":"")},g);
+    el("text",{x:v.x+w/2, y:VY+VH/2+5, "text-anchor":"middle", class:"vname"+cls},g,v.name);
+    if (val===undefined) el("text",{x:v.x+w/2, y:VY+VH+14, "text-anchor":"middle", class:"vnull"},g,"(noch nicht da)");
+    else if (val===null) el("text",{x:v.x+w/2, y:VY+VH+14, "text-anchor":"middle", class:"vnull"},g,"null");
+    else if (st.nodes[val]){
+      var t=nodePos(st.nodes[val]), sx=v.x+w/2, sy=VY+VH, tx=t.x+NC/2 + (v.dx||0), ty=t.y;
+      el("path",{d:"M"+sx+","+sy+" C"+sx+","+(sy+40)+" "+tx+","+(ty-45)+" "+tx+","+(ty-1), class:"arr "+(v.helper?"h":"v"), "marker-end":"url(#"+(v.helper?"ahh":"ahv")+svg.id+")"},gArr);
+    }
+    if (opts.interactive) el("title",{},g,"Variable "+v.name);
+  });
+}
+
+/* Statisches Bild in Kapitel 3 */
+drawState($("staticChain"), {nodes:{A:{label:"Flowers",next:"B",slot:0},B:{label:"Houdini",next:"C",slot:1.5},C:{label:"Shivers",next:null,slot:3}}, vars:{first:"A", current:"B", last:"C"}},
+  {varDefs:[{name:"first",x:30},{name:"current",x:250},{name:"last",x:480}], interactive:false});
+
+/* =====================================================================
+   Kapitel 3: Implementationsdiagramm per Drag & Drop
+   ===================================================================== */
+var DG_W=1000, DG_H=640;
+var ZONES = [
+  {id:"zPlRole", x:298, y:116, w:112, h:28, acc:"plRole", kind:"role"},
+  {id:"zLnRole", x:600, y:342, w:236, h:28, acc:"lnRole", kind:"role"},
+  {id:"zNxRole", x:872, y:508, w:112, h:28, acc:"nxRole", kind:"role"},
+  {id:"zAttr", x:430, y:458, w:320, h:26, acc:"attr", kind:"attr"},
+  {id:"zNm1", x:430, y:560, w:320, h:26, acc:"nodeM", kind:"nodeM"},
+  {id:"zNm2", x:430, y:590, w:320, h:26, acc:"nodeM", kind:"nodeM"},
+  {id:"zLm1", x:430, y:202, w:320, h:26, acc:"listM", kind:"listM"},
+  {id:"zLm2", x:430, y:231, w:320, h:26, acc:"listM", kind:"listM"},
+  {id:"zLm3", x:430, y:260, w:320, h:26, acc:"listM", kind:"listM"}
+];
+var TILES = [
+  {id:"t1", t:"- songs", g:"plRole"},
+  {id:"t3", t:"- first, - last, - current", g:"lnRole"},
+  {id:"t6", t:"- next", g:"nxRole"},
+  {id:"t7", t:"- contentObject : ContentType", g:"attr"},
+  {id:"t8", t:"+ getNextNode() : ListNode", g:"nodeM"},
+  {id:"t9", t:"+ setNextNode(pNext : ListNode)", g:"nodeM"},
+  {id:"t10", t:"+ insert(pContent : ContentType)", g:"listM"},
+  {id:"t11", t:"+ remove()", g:"listM"},
+  {id:"t12", t:"- getPrevious(pNode : ListNode) : ListNode", g:"listM"},
+  {id:"d1", t:"0..1", g:"x", w:"Im <b>Implementationsdiagramm</b> stehen am Pfeil nur die Attributnamen, <b>keine Multiplizitäten</b> (Abitur-Konvention). Multiplizitäten gehören ins <b>Entwurfsdiagramm</b>."},
+  {id:"d2", t:"- size : int", g:"x", w:"Die Abi-Liste speichert keine Anzahl. Die Länge muss man durch einen Durchlauf zählen."},
+  {id:"d3", t:"- previous", g:"x", w:"Die Knoten sind <b>einfach</b> verkettet: Jeder kennt nur seinen Nachfolger. Den Vorgänger sucht <code>getPrevious</code>.", wk:"role"},
+  {id:"d4", t:"+ dequeue()", g:"x", w:"<code>dequeue</code> ist eine Methode der Queue."},
+  {id:"d5", t:"- head, - tail", g:"x", w:"<code>head</code> und <code>tail</code> heißen die Verweise der Queue. Die Liste hat <code>first</code>, <code>last</code> und <code>current</code>.", wk:"role"},
+  {id:"d6", t:"+ getPrevious(pNode : ListNode) : ListNode", g:"x", w:"<code>getPrevious</code> arbeitet mit Knoten. Knoten sollen außen unsichtbar bleiben, deshalb ist die Methode <b>private</b> (<code>-</code>)."},
+  {id:"d7", t:"+ getContent() : ListNode", g:"x", w:"<code>getContent</code> liefert den Inhalt (<code>ContentType</code>), nie einen Knoten. Außerdem steht <code>getContent</code> schon im Diagramm."},
+  {id:"d8", t:"- songs : Queue<Song>", g:"x", w:"Die Playlist soll die neue Liste benutzen. Und: Verweise stehen am Pfeil, als Rollenname ohne Typ.", wk:"role"}
+];
+var KINDMSG = {
+  role:"In dieses Feld gehört ein <b>Rollenname</b> (Name des Verweis-Attributs).",
+  attr:"Hier fehlt ein <b>Attribut</b> der Klasse <code>ListNode</code>.",
+  nodeM:"Hier fehlt eine <b>Methode des Knotens</b>.",
+  listM:"Hier fehlt eine <b>Methode der Liste</b>."
+};
+function tileById(id){ for (var i=0;i<TILES.length;i++) if (TILES[i].id===id) return TILES[i]; return null; }
+function zoneById(id){ for (var i=0;i<ZONES.length;i++) if (ZONES[i].id===id) return ZONES[i]; return null; }
+function dgMsg(tile, zone){
+  if (tile.g===zone.acc) return null;
+  if (tile.g==="x") return tile.w;
+  var g=tile.g, k=zone.kind;
+  if (g==="nxRole") return "<code>next</code> ist der Verweis eines Knotens auf seinen Nachfolger: ein Pfeil von <code>ListNode</code> zu <code>ListNode</code>.";
+  if (g==="lnRole") return "<code>first</code>, <code>last</code> und <code>current</code> sind Attribute der <b>Liste</b> und zeigen auf Knoten.";
+  if (g==="plRole") return "<code>songs</code> ist das Attribut der Playlist, das auf ihre Liste zeigt.";
+  if (g==="attr") return "<code>contentObject</code> speichert den Inhalt eines Knotens: ein Attribut von <code>ListNode</code>.";
+  if (g==="nodeM") return "<code>getNextNode</code>/<code>setNextNode</code> gehören zum Knoten: Nur ein Knoten hat einen <code>next</code>-Verweis.";
+  if (g==="listM") return "<code>insert</code>, <code>remove</code> und <code>getPrevious</code> gehören zur Liste: Sie arbeiten mit <code>first</code>, <code>last</code> und <code>current</code>.";
+  return KINDMSG[k] || "Dieses Kärtchen gehört an eine andere Stelle.";
+}
+/* SVG-Grundgeruest */
+(function buildDiagram(){
+  var host=$("dg");
+  var svg=el("svg",{viewBox:"0 0 "+DG_W+" "+DG_H, id:"dgSvg", "aria-hidden":"true"},host);
+  var d=el("defs",{},svg);
+  var mk=el("marker",{id:"dgah", viewBox:"0 0 12 12", refX:"11", refY:"6", markerWidth:"12", markerHeight:"12", orient:"auto"},d);
+  el("path",{d:"M1,1 L11,6 L1,11", style:"fill:none;stroke:var(--ink);stroke-width:1.6"},mk);
+  function box(x,y,w,h){ el("rect",{x:x,y:y,width:w,height:h,class:"box"},svg); }
+  function line(x1,y1,x2,y2){ el("line",{x1:x1,y1:y1,x2:x2,y2:y2,class:"sep"},svg); }
+  function txt(x,y,t,cls,anchor){ el("text",{x:x,y:y,class:cls,"text-anchor":anchor||"start"},svg,t); }
+  // Playlist
+  box(20,40,270,232); txt(155,66,"Playlist","ttl","middle"); line(20,80,290,80);
+  txt(30,100,"- name : String","mem"); line(20,112,290,112);
+  ["+ Playlist(pName : String)","+ songHinzufuegen(pSong : Song)","+ suche(pTitel : String) : Song","+ sortiertEinfuegen(pSong : Song)","+ mischen()","+ …"].forEach(function(m,i){ txt(30,132+i*21,m,"mem"); });
+  // Pfeil Playlist -> List
+  el("path",{d:"M290,150 L420,150", class:"asc", "marker-end":"url(#dgah)"},svg);
+  // List
+  box(420,40,340,275); txt(590,66,"List","ttl","middle"); el("rect",{x:662,y:28,width:110,height:24,class:"tp"},svg); txt(717,45,"ContentType","tpt","middle"); line(420,80,760,80); line(420,94,760,94);
+  ["+ List()","+ isEmpty() : boolean","+ hasAccess() : boolean","+ toFirst()  + toLast()  + next()","+ getContent() : ContentType"].forEach(function(m,i){ txt(430,114+i*19,m,"mem"); });
+  txt(430,303,"+ …  (append, setContent, concat)","mem");
+  // Pfeil List -> ListNode
+  el("path",{d:"M590,315 L590,400", class:"asc", "marker-end":"url(#dgah)"},svg);
+  // ListNode
+  box(420,400,340,224); txt(590,418,"«innere Klasse von List»","st","middle"); txt(590,440,"ListNode","ttl","middle"); line(420,450,760,450);
+  line(420,490,760,490);
+  ["+ ListNode(pContent : ContentType)","+ getContentObject() : ContentType","+ setContentObject(pContent : ContentType)"].forEach(function(m,i){ txt(430,510+i*17,m,"mem"); });
+  // Selbstbezug next
+  el("path",{d:"M760,470 L860,470 L860,575 L760,575", class:"asc", "marker-end":"url(#dgah)"},svg);
+  // Hinweis links unten
+  box(20,330,270,200);
+  txt(32,356,"Hinweis","ttl");
+  ["Das gestrichelte Feld oben rechts","nennt den Typparameter ContentType.","In der Playlist ist er mit Song belegt:","jeder Knoten speichert einen Song.","","Im Abitur wird List (dokumentierte","Klasse) ohne Attribute und Methoden","gezeichnet. Hier schauen wir hinein,","weil ihr List selbst implementiert."].forEach(function(m,i){ txt(32,378+i*17,m,"note"); });
+  // Drop-Zonen
+  ZONES.forEach(function(z){
+    var d2=document.createElement("div"); d2.className="zone"; d2.id=z.id; d2.dataset.zone=z.id;
+    d2.style.left=(z.x/DG_W*100)+"%"; d2.style.top=(z.y/DG_H*100)+"%"; d2.style.width=(z.w/DG_W*100)+"%"; d2.style.height=(z.h/DG_H*100)+"%";
+    d2.textContent="?";
+    host.appendChild(d2);
+  });
+})();
+/* Zustand: S.dg = {zoneId: tileId} */
+var dgSel=null;
+function dgRender(){
+  var used={};
+  for (var oz in S.dg){ if (!zoneById(oz)) delete S.dg[oz]; }
+  for (var zid in S.dg){ if (S.dg[zid]) used[S.dg[zid]]=zid; }
+  ZONES.forEach(function(z){
+    var d=$(z.id), tid=S.dg[z.id];
+    d.classList.remove("ok","bad");
+    if (tid){ d.textContent=tileById(tid).t; d.classList.add("filled"); }
+    else { d.textContent="?"; d.classList.remove("filled"); }
+    d.classList.toggle("armed", !!dgSel);
+  });
+  var bank=$("bank"); bank.innerHTML="";
+  shuffleIdx(TILES.length, 17).forEach(function(i){
+    var t=TILES[i]; if (used[t.id]) return;
+    var b=document.createElement("div"); b.className="tile"+(dgSel===t.id?" sel":""); b.textContent=t.t; b.dataset.tile=t.id; b.setAttribute("role","button"); b.tabIndex=0;
+    bank.appendChild(b);
+  });
+  if (!bank.children.length) bank.innerHTML='<span class="muted small">Alle Kärtchen sind verteilt.</span>';
+  $("dgSol").disabled = S.done.k3_dg || S.dgTries<3;
+  $("dgInfo").textContent = S.done.k3_dg ? "" : (S.dgTries<3 ? "Prüfversuche: "+S.dgTries+" (Lösung ab 3)" : "");
+}
+function dgPlace(tid, zid){
+  if (S.done.k3_dg) return;
+  for (var z in S.dg){ if (S.dg[z]===tid) delete S.dg[z]; }
+  S.dg[zid]=tid; dgSel=null; save(); dgRender();
+  $("fb_k3_dg").className="fb";
+}
+function dgUnplace(zid){ if (S.done.k3_dg) return; delete S.dg[zid]; save(); dgRender(); }
+/* Zeiger-basiertes Ziehen (Maus, Stift, Finger) + Antippen */
+(function(){
+  var drag=null;
+  function zoneAt(x,y){ var e=document.elementFromPoint(x,y); while (e && e!==document.body){ if (e.dataset && e.dataset.zone) return e; e=e.parentNode; } return null; }
+  document.addEventListener("pointerdown", function(e){
+    var t=e.target.closest ? e.target.closest(".tile") : null;
+    if (!t || !t.dataset.tile || S.done.k3_dg) return;
+    drag={id:t.dataset.tile, sx:e.clientX, sy:e.clientY, src:t, ghost:null, moved:false};
+    try { t.setPointerCapture(e.pointerId); } catch(err) {}
+    e.preventDefault();
+  });
+  document.addEventListener("pointermove", function(e){
+    if (!drag) return;
+    if (!drag.moved && Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy) > 6){
+      drag.moved=true; var g=drag.src.cloneNode(true); g.classList.add("ghost"); g.classList.remove("sel"); document.body.appendChild(g); drag.ghost=g; drag.src.classList.add("placed");
+    }
+    if (drag.moved){
+      drag.ghost.style.left=(e.clientX-20)+"px"; drag.ghost.style.top=(e.clientY-18)+"px";
+      document.querySelectorAll(".zone.hover").forEach(function(z){ z.classList.remove("hover"); });
+      var z=zoneAt(e.clientX,e.clientY); if (z) z.classList.add("hover");
+    }
+  });
+  function end(e){
+    if (!drag) return;
+    var d=drag; drag=null;
+    document.querySelectorAll(".zone.hover").forEach(function(z){ z.classList.remove("hover"); });
+    if (d.ghost) d.ghost.remove();
+    if (d.moved){ var z=zoneAt(e.clientX,e.clientY); if (z) dgPlace(d.id, z.dataset.zone); else dgRender(); }
+    else { dgSel = dgSel===d.id ? null : d.id; dgRender(); }
+  }
+  document.addEventListener("pointerup", end);
+  document.addEventListener("pointercancel", function(){ if (drag){ if(drag.ghost) drag.ghost.remove(); drag=null; dgRender(); } });
+  $("dg").addEventListener("click", function(e){
+    var z=e.target.closest(".zone"); if (!z) return;
+    if (dgSel) dgPlace(dgSel, z.dataset.zone);
+    else if (S.dg[z.dataset.zone]) dgUnplace(z.dataset.zone);
+  });
+  $("bank").addEventListener("keydown", function(e){ if ((e.key==="Enter"||e.key===" ") && e.target.dataset.tile){ dgSel = dgSel===e.target.dataset.tile?null:e.target.dataset.tile; dgRender(); e.preventDefault(); } });
+})();
+$("dgCheck").onclick=function(){
+  if (S.done.k3_dg) return;
+  var ok=0, msgs=[], empty=0;
+  ZONES.forEach(function(z){
+    var d=$(z.id), tid=S.dg[z.id];
+    if (!tid){ empty++; return; }
+    var m=dgMsg(tileById(tid), z);
+    d.classList.toggle("ok", m===null); d.classList.toggle("bad", m!==null);
+    if (m===null) ok++; else if (msgs.indexOf(m)<0) msgs.push(m);
+  });
+  if (ok===ZONES.length){
+    fb("fb_k3_dg","ok","<b>Perfekt!</b> So sieht die Liste von innen aus: Die Playlist kennt nur ihre <code>List</code>, die Liste kennt drei Knoten direkt, und jeder Knoten kennt seinen Nachfolger."+(S.shown.k3_dg?" (mit Lösungshilfe)":""));
+    markDone("k3_dg");
+  } else {
+    S.dgTries++; save();
+    fb("fb_k3_dg","bad", ok+" von "+ZONES.length+" Feldern richtig."+(empty?" Noch "+empty+" Feld(er) leer.":"")+(msgs.length?'<ul class="fblist">'+msgs.map(function(m){return "<li>"+m+"</li>";}).join("")+"</ul>":""));
+  }
+  dgRender();
+  ZONES.forEach(function(z){ var tid=S.dg[z.id]; if (tid){ var m=dgMsg(tileById(tid), z); $(z.id).classList.add(m===null?"ok":"bad"); } });
+};
+$("dgReset").onclick=function(){ if (S.done.k3_dg) return; S.dg={}; dgSel=null; save(); dgRender(); $("fb_k3_dg").className="fb"; };
+$("dgSol").onclick=function(){
+  if (!confirm("Lösung eintragen? Das wird auf der Ergebniskarte vermerkt.")) return;
+  S.shown.k3_dg=true; S.dg={};
+  var nm=["t8","t9"], lm=["t10","t11","t12"];
+  ZONES.forEach(function(z){
+    if (z.acc==="nodeM") S.dg[z.id]=nm.shift(); else if (z.acc==="listM") S.dg[z.id]=lm.shift();
+    else TILES.forEach(function(t){ if (t.g===z.acc) S.dg[z.id]=t.id; });
+  });
+  save(); dgRender(); fb("fb_k3_dg","hint","Die Lösung ist eingetragen. Lest sie genau und klickt dann auf <b>Prüfen</b>.");
+};
+dgRender();
+if (S.done.k3_dg){ ZONES.forEach(function(z){ $(z.id).classList.add("ok"); }); fb("fb_k3_dg","ok","<b>Perfekt!</b> Das Implementationsdiagramm ist vollständig."); }
+
+/* =====================================================================
+   Kapitel 4: Zeiger-Simulator
+   ===================================================================== */
+function chainNodes(spec){ // spec: [[id,label,slot,row]] in Kettenreihenfolge, letzter next=null
+  var nodes={};
+  spec.forEach(function(s,i){ nodes[s[0]]={label:s[1], slot:s[2], row:s[3]||0, next: i+1<spec.length ? spec[i+1][0] : null}; });
+  return nodes;
+}
+var FIVE=[["A","Flowers",0],["B","Houdini",1],["C","Perfect",2],["D","Shivers",3],["E","Zombie",4]];
+var MISSIONS = [
+  {id:"m1", short:"1 append", title:"Mission 1 · append: hinten anhängen",
+   text:'Die Playlist <i>Flowers, Houdini, Shivers</i> bekommt einen neuen Song: <code>append("Levitating")</code>. <code>current</code> steht auf Houdini und muss dort bleiben.',
+   init:function(){ return {nodes:chainNodes([["A","Flowers",0],["B","Houdini",1],["C","Shivers",2]]), vars:{first:"A", current:"B", last:"C", neuerKnoten:undefined}}; },
+   varDefs:[{name:"first",x:24},{name:"current",x:174},{name:"last",x:330},{name:"neuerKnoten",x:480,helper:true}],
+   actions:["new"], newNode:{label:"Levitating", slot:3, row:1},
+   goal:{chain:["Flowers","Houdini","Shivers","Levitating"], last:"Levitating", current:"Houdini"},
+   sol:["ListNode neuerKnoten = new ListNode(pContent);","last.setNextNode(neuerKnoten);","last = neuerKnoten;"],
+   note:"Die Reihenfolge der letzten beiden Zeilen ist wichtig: Wer zuerst <code>last = neuerKnoten</code> setzt, kommt an den alten letzten Knoten nicht mehr direkt heran. Den Sonderfall <i>leere Liste</i> (dann ist <code>last == null</code>) behandelt ihr in Kapitel 5."},
+  {id:"m2", short:"2 insert Mitte", title:"Mission 2 · insert: vor current einfügen",
+   text:'<code>current</code> steht auf <i>Shivers</i>. Ausgeführt wird <code>insert("Rockstar")</code>: Der neue Song kommt <b>vor</b> das aktuelle Objekt, <code>current</code> bleibt auf Shivers.',
+   init:function(){ return {nodes:chainNodes(FIVE), vars:{first:"A", current:"D", last:"E", neuerKnoten:undefined, vorgaenger:undefined}}; },
+   varDefs:[{name:"first",x:24},{name:"neuerKnoten",x:120,helper:true},{name:"vorgaenger",x:250,helper:true},{name:"current",x:460},{name:"last",x:624}],
+   actions:["new","prev"], newNode:{label:"Rockstar", slot:2.5, row:1},
+   goal:{chain:["Flowers","Houdini","Perfect","Rockstar","Shivers","Zombie"], last:"Zombie", current:"Shivers"},
+   sol:["ListNode neuerKnoten = new ListNode(pContent);","ListNode vorgaenger = getPrevious(current);","neuerKnoten.setNextNode(current);","vorgaenger.setNextNode(neuerKnoten);"],
+   note:"An <i>Perfect</i> kommt ihr nur über <code>getPrevious(current)</code> heran, denn kein Knoten kennt seinen Vorgänger. <code>getPrevious</code> läuft dazu von <code>first</code> aus die Kette entlang. Diese Hilfsmethode programmiert ihr in BlueJ als Erstes (TODO A1)."},
+  {id:"m3", short:"3 insert vorne", title:"Mission 3 · insert vor dem ersten Knoten",
+   text:'Jetzt steht <code>current</code> auf dem <b>ersten</b> Knoten <i>Houdini</i>. Ausgeführt wird <code>insert("Flowers")</code>.',
+   init:function(){ return {nodes:chainNodes([["B","Houdini",1],["C","Perfect",2],["D","Shivers",3]]), vars:{first:"B", current:"B", last:"D", neuerKnoten:undefined}}; },
+   varDefs:[{name:"neuerKnoten",x:6,helper:true},{name:"first",x:150},{name:"current",x:226,dx:14},{name:"last",x:474}],
+   actions:["new"], newNode:{label:"Flowers", slot:0, row:1},
+   goal:{chain:["Flowers","Houdini","Perfect","Shivers"], last:"Shivers", current:"Houdini", first:"Flowers"},
+   sol:["ListNode neuerKnoten = new ListNode(pContent);","neuerKnoten.setNextNode(first);","first = neuerKnoten;"],
+   note:"Sonderfall: Vor dem ersten Knoten gibt es keinen Vorgänger (<code>getPrevious(first)</code> liefert <code>null</code>). Statt eines Vorgängers wird <code>first</code> umgebogen. In BlueJ heißt das: <code>if (current == first) … else …</code>"},
+  {id:"m4", short:"4 remove Mitte", title:"Mission 4 · remove in der Mitte",
+   text:'<code>current</code> steht auf <i>Shivers</i>. Ausgeführt wird <code>remove()</code>: Shivers verschwindet, der <b>Nachfolger</b> wird aktuell.',
+   init:function(){ return {nodes:chainNodes(FIVE), vars:{first:"A", current:"D", last:"E", vorgaenger:undefined}}; },
+   varDefs:[{name:"first",x:24},{name:"vorgaenger",x:250,helper:true},{name:"current",x:460},{name:"last",x:624}],
+   actions:["prev"],
+   goal:{chain:["Flowers","Houdini","Perfect","Zombie"], last:"Zombie", current:"Zombie"},
+   sol:["ListNode vorgaenger = getPrevious(current);","vorgaenger.setNextNode(current.getNextNode());","current = current.getNextNode();"],
+   note:"Der gelöschte Knoten zeigt evtl. noch auf Zombie, aber <b>auf ihn</b> zeigt niemand mehr. Der Garbage Collector räumt ihn weg. Ein „Löschen“ im eigentlichen Sinn gibt es in Java nicht."},
+  {id:"m5", short:"5 remove hinten", title:"Mission 5 · remove des letzten Knotens",
+   text:'<code>current</code> steht auf dem <b>letzten</b> Knoten <i>Perfect</i>. Ausgeführt wird <code>remove()</code>. Danach gibt es kein aktuelles Objekt mehr.',
+   init:function(){ return {nodes:chainNodes([["A","Flowers",0],["B","Houdini",1],["C","Perfect",2]]), vars:{first:"A", current:"C", last:"C", vorgaenger:undefined}}; },
+   varDefs:[{name:"first",x:24},{name:"vorgaenger",x:150,helper:true},{name:"current",x:290},{name:"last",x:385,dx:16}],
+   actions:["prev"],
+   goal:{chain:["Flowers","Houdini"], last:"Houdini", current:null},
+   sol:["ListNode vorgaenger = getPrevious(current);","vorgaenger.setNextNode(current.getNextNode());   // ist hier null","last = vorgaenger;","current = current.getNextNode();   // ist hier null"],
+   note:"Wer <code>last = vorgaenger</code> vergisst, lässt <code>last</code> auf einen gelöschten Knoten zeigen. Der nächste <code>append</code> hängt dann ins Leere. Genau diesen Fehler findet der Testtreiber. Tipp für BlueJ: <code>current = current.getNextNode();</code> passt für <b>alle</b> Fälle von <code>remove</code>."},
+  {id:"m6", short:"6 remove vorne", title:"Mission 6 · remove des ersten Knotens",
+   text:'<code>current</code> steht auf dem <b>ersten</b> Knoten <i>Flowers</i>. Ausgeführt wird <code>remove()</code>.',
+   init:function(){ return {nodes:chainNodes([["A","Flowers",0],["B","Houdini",1],["C","Perfect",2]]), vars:{first:"A", current:"A", last:"C"}}; },
+   varDefs:[{name:"first",x:10},{name:"current",x:86,dx:14},{name:"last",x:330}],
+   actions:[],
+   goal:{chain:["Houdini","Perfect"], last:"Perfect", current:"Houdini", first:"Houdini"},
+   sol:["first = first.getNextNode();","current = current.getNextNode();"],
+   note:"Und wenn die Liste nur <b>einen</b> Knoten hat? Dann wird <code>first</code> zu <code>null</code>, die Liste ist leer, und auch <code>last</code> muss auf <code>null</code> gesetzt werden. Denkt in BlueJ an diesen Fall!"},
+  {id:"m7", short:"★ 7 concat", star:true, title:"★ Mission 7 · concat: zwei Listen verketten",
+   text:'Diese Liste (<i>Flowers, Houdini</i>, <code>current</code> auf Flowers) bekommt die Liste <code>pList</code> (<i>Perfect, Shivers</i>) angehängt: <code>concat(pList)</code>. Danach muss <code>pList</code> leer sein.',
+   init:function(){ return {nodes:chainNodes([["A","Flowers",0],["B","Houdini",1]]), vars:{first:"A", current:"A", last:"B", "pList.first":"C", "pList.last":"D", "pList.current":null}}; },
+   initExtra:function(st){ var n=chainNodes([["C","Perfect",2.6],["D","Shivers",3.6]]); for (var k in n) st.nodes[k]=n[k]; },
+   varDefs:[{name:"first",x:10},{name:"current",x:86,dx:14},{name:"last",x:178},{name:"pList.first",x:320},{name:"pList.last",x:470},{name:"pList.current",x:600}],
+   groups:[{x:24,text:"diese Liste"},{x:24+2.6*150,text:"pList"}],
+   actions:[],
+   goal:{chain:["Flowers","Houdini","Perfect","Shivers"], last:"Shivers", current:"Flowers", plistEmpty:true},
+   sol:["last.setNextNode(pList.first);","last = pList.last;","pList.first = null;","pList.last = null;","pList.current = null;   // war hier schon null"],
+   note:"Innerhalb der Klasse <code>List</code> darf man auf die privaten Attribute einer <b>anderen</b> Liste zugreifen (<code>pList.first</code>). In BlueJ fehlen noch die Sonderfälle: <code>pList</code> ist <code>null</code>, leer oder <code>this</code>, und diese Liste ist selbst leer."}
+];
+var sim={m:null, st:null, sel:null, code:[], undo:[], newMade:false, prevMade:false, choose:null};
+function mById(id){ for (var i=0;i<MISSIONS.length;i++) if (MISSIONS[i].id===id) return MISSIONS[i]; return MISSIONS[0]; }
+function clone(o){ return JSON.parse(JSON.stringify(o, function(k,v){ return v===undefined ? "__undef__" : v; }), function(k,v){ return v==="__undef__" ? undefined : v; }); }
+function simStart(id){
+  var m=mById(id); sim.m=m; S.simMission=id; save();
+  sim.st=m.init(); if (m.initExtra) m.initExtra(sim.st);
+  sim.sel=null; sim.code=[]; sim.undo=[]; sim.choose=null;
+  $("mTitle").innerHTML=m.title; $("mText").innerHTML=m.text;
+  var g=m.goal, parts=['Kette ab <code>first</code>: <b>'+g.chain.join(" → ")+'</b>'];
+  parts.push('<code>last</code> auf '+(g.last?'<b>'+g.last+'</b>':'<code>null</code>'));
+  parts.push('<code>current</code> auf '+(g.current?'<b>'+g.current+'</b>':'<code>null</code> (kein aktuelles Objekt)'));
+  if (g.plistEmpty) parts.push('<code>pList.first</code>, <code>pList.last</code>, <code>pList.current</code> sind <code>null</code>');
+  $("mGoal").innerHTML=parts.join("<br>");
+  $("fb_sim").className="fb";
+  hint(S.done[m.id] ? "Diese Mission habt ihr schon geschafft. Ihr könnt sie zur Übung wiederholen." : "Wählt zuerst den <b>Ursprung</b> eines Verweises (Variable oder next-Feld).");
+  renderMissionBar(); simRender();
+}
+function hint(h){ $("simHint").innerHTML=h; }
+function renderMissionBar(){
+  var bar=$("missionBar"); if (!bar) return; bar.innerHTML="";
+  MISSIONS.forEach(function(m){
+    var b=document.createElement("button"); b.textContent=m.short;
+    b.className=(sim.m&&sim.m.id===m.id?"active ":"")+(S.done[m.id]?"done ":"")+(m.star?"star":"");
+    b.onclick=function(){ simStart(m.id); };
+    bar.appendChild(b);
+  });
+}
+function reachable(st){
+  var r={};
+  for (var v in st.vars){ var id=st.vars[v], guard=0; while (id && st.nodes[id] && !r[id] && guard++<50){ r[id]=true; id=st.nodes[id].next; } }
+  return r;
+}
+function garbageOf(st){ var r=reachable(st), g={}; for (var id in st.nodes) if (!r[id]) g[id]=true; return g; }
+function declared(name){ return sim.st.vars[name]!==undefined; }
+function exprsFor(id){
+  var out=[];
+  if (id===null) return ["null"];
+  sim.m.varDefs.forEach(function(v){ if (declared(v.name) && sim.st.vars[v.name]===id) out.push(v.name); });
+  sim.m.varDefs.forEach(function(v){ var n=sim.st.vars[v.name]; if (n && sim.st.nodes[n] && sim.st.nodes[n].next===id) out.push(v.name+".getNextNode()"); });
+  return out;
+}
+var SRC_PREF=["vorgaenger","neuerKnoten","last","first","current","pList.first","pList.last","pList.current"];
+function srcExprFor(id){
+  for (var i=0;i<SRC_PREF.length;i++){ var v=SRC_PREF[i]; if (declared(v) && sim.st.vars[v]===id) return v; }
+  var e=exprsFor(id); return e.length? e[0] : null;
+}
+function simRender(){
+  if (!sim.m) return;
+  drawState($("simSvg"), sim.st, {varDefs:sim.m.varDefs, interactive:true, sel:sim.sel, garbage:garbageOf(sim.st), groups:sim.m.groups});
+  // Aktionsknoepfe
+  var a=$("simActions"); a.innerHTML="";
+  if (sim.m.actions.indexOf("new")>=0){
+    var b=document.createElement("button"); b.className="btn m"; b.innerHTML="ListNode neuerKnoten = new ListNode(pContent);"; b.disabled=declared("neuerKnoten");
+    b.onclick=simNew; a.appendChild(b);
+  }
+  if (sim.m.actions.indexOf("prev")>=0){
+    var c=document.createElement("button"); c.className="btn m"; c.innerHTML="ListNode vorgaenger = getPrevious(current);"; c.disabled=declared("vorgaenger");
+    c.onclick=simPrev; a.appendChild(c);
+  }
+  var nb=document.createElement("button"); nb.className="btn m"; nb.textContent="→ null"; nb.disabled=!sim.sel; nb.title="gewählten Verweis auf null setzen";
+  nb.onclick=function(){ simAssign(null); }; a.appendChild(nb);
+  if (sim.choose){
+    var w=document.createElement("span"); w.className="small"; w.innerHTML="&nbsp;Welchen Ausdruck verwendet ihr?&nbsp;"; a.appendChild(w);
+    sim.choose.forEach(function(ex){ var x=document.createElement("button"); x.className="btn m primary"; x.textContent=ex; x.onclick=function(){ var t=sim.chooseTarget; sim.choose=null; doAssign(t, ex); }; a.appendChild(x); });
+  }
+  var cp=$("simCode");
+  cp.innerHTML = sim.code.length ? sim.code.map(function(l,i){ return '<span class="ln">'+(i+1)+'</span>'+esc(l); }).join("\n") : '<span class="muted">// noch keine Anweisung</span>';
+  $("simUndo").disabled=!sim.undo.length;
+}
+function pushUndo(){ sim.undo.push({st:clone(sim.st), code:sim.code.slice()}); }
+function afterStep(beforeG){
+  var g=garbageOf(sim.st), lost=[];
+  for (var id in g) if (!beforeG[id]) lost.push(sim.st.nodes[id].label);
+  sim.sel=null; sim.choose=null; simRender();
+  if (lost.length) hint('⚠ <b>„'+esc(lost.join("“, „"))+'“</b> ist jetzt von keiner Variablen mehr erreichbar (🗑). Gewollt? Sonst: Rückgängig.');
+  else hint("Nächster Schritt: Ursprung eines Verweises wählen – oder „Methode beenden“, wenn ihr fertig seid.");
+}
+function simNew(){
+  if (declared("neuerKnoten")) return;
+  var g=garbageOf(sim.st); pushUndo();
+  var nn=sim.m.newNode; sim.st.nodes.N={label:nn.label, slot:nn.slot, row:nn.row, next:null}; sim.st.vars.neuerKnoten="N";
+  sim.code.push('ListNode neuerKnoten = new ListNode(pContent);   // pContent = "'+nn.label+'"');
+  afterStep(g);
+}
+function simPrev(){
+  if (declared("vorgaenger")) return;
+  var g=garbageOf(sim.st); pushUndo();
+  var cur=sim.st.vars.current, p=null, id=sim.st.vars.first, guard=0;
+  if (cur && cur!==id){ while (id && guard++<50){ if (sim.st.nodes[id].next===cur){ p=id; break; } id=sim.st.nodes[id].next; } }
+  sim.st.vars.vorgaenger=p;
+  sim.code.push("ListNode vorgaenger = getPrevious(current);   // liefert "+(p?'"'+sim.st.nodes[p].label+'"':"null"));
+  afterStep(g);
+}
+function simAssign(targetId){
+  if (!sim.sel){ hint("Wählt zuerst den <b>Ursprung</b>: eine Variable oben oder ein next-Feld (rechter Teil eines Knotens)."); return; }
+  if (targetId!==null && garbageOf(sim.st)[targetId]){ hint("Dieser Knoten ist verloren (🗑). Ihr kommt nicht mehr an ihn heran."); return; }
+  var ex=exprsFor(targetId);
+  if (sim.sel.type==="var") ex=ex.filter(function(e){ return e!==sim.sel.name; });
+  if (targetId!==null && !ex.length){
+    var cur = sim.sel.type==="var" ? sim.st.vars[sim.sel.name] : sim.st.nodes[sim.sel.id].next;
+    if (cur===targetId) hint("Der Verweis zeigt schon auf diesen Knoten. Das würde nichts ändern.");
+    else hint("An diesen Knoten kommt ihr nicht direkt heran: weder über eine Variable noch über deren <code>getNextNode()</code>."+(sim.m.actions.indexOf("prev")>=0?" Tipp: Hilfsvariable <code>vorgaenger</code> anlegen.":" Tipp: Überlegt, ob eine andere Reihenfolge der Schritte hilft."));
+    return;
+  }
+  if (ex.length>1){ sim.choose=ex; sim.chooseTarget=targetId; simRender(); hint("Dieser Knoten ist auf mehreren Wegen erreichbar. Wählt den Ausdruck, der <b>allgemein</b> stimmt, also auch bei einer anderen Playlist."); return; }
+  doAssign(targetId, ex[0]);
+}
+function doAssign(targetId, ex){
+  var g=garbageOf(sim.st), line;
+  if (sim.sel.type==="var"){
+    pushUndo(); sim.st.vars[sim.sel.name]=targetId; line=sim.sel.name+" = "+ex+";";
+  } else {
+    var se=srcExprFor(sim.sel.id);
+    if (!se){ hint("An diesen Knoten kommt ihr nicht direkt heran, also könnt ihr seinen next-Verweis nicht ändern."); return; }
+    pushUndo(); sim.st.nodes[sim.sel.id].next=targetId; line=se+".setNextNode("+ex+");";
+  }
+  sim.code.push(line);
+  afterStep(g);
+}
+/* Klicks im SVG */
+$("simSvg").addEventListener("click", function(e){
+  var t=e.target;
+  var vg=t.closest("[data-var]"), field=t.getAttribute("data-field"), node=t.closest(".node");
+  if (vg){
+    var name=vg.getAttribute("data-var");
+    if (!declared(name)){ hint("Die Variable <code>"+esc(name)+"</code> gibt es noch nicht. Legt sie mit dem passenden Knopf unten an."); return; }
+    sim.sel = (sim.sel && sim.sel.type==="var" && sim.sel.name===name) ? null : {type:"var", name:name};
+    sim.choose=null; simRender(); if (sim.sel) hint("Ursprung: <code>"+esc(name)+"</code>. Jetzt den <b>Zielknoten</b> anklicken oder „→ null“."); return;
+  }
+  if (field){
+    if (garbageOf(sim.st)[field]){ hint("Dieser Knoten ist verloren (🗑)."); return; }
+    sim.sel = (sim.sel && sim.sel.type==="next" && sim.sel.id===field) ? null : {type:"next", id:field};
+    sim.choose=null; simRender(); if (sim.sel) hint("Ursprung: next-Verweis von „"+esc(sim.st.nodes[field].label)+"“. Jetzt den <b>Zielknoten</b> anklicken oder „→ null“."); return;
+  }
+  if (node){ simAssign(node.getAttribute("data-id")); }
+});
+$("simUndo").onclick=function(){ var u=sim.undo.pop(); if (!u) return; sim.st=u.st; sim.code=u.code; sim.sel=null; sim.choose=null; simRender(); hint("Letzter Schritt rückgängig gemacht."); $("fb_sim").className="fb"; };
+$("simRestart").onclick=function(){ simStart(sim.m.id); };
+$("simFinish").onclick=function(){
+  var st=sim.st, g=sim.m.goal, errs=[], chain=[], id=st.vars.first, guard=0, cyc=false;
+  while (id && st.nodes[id]){ chain.push(st.nodes[id].label); id=st.nodes[id].next; if (++guard>12){ cyc=true; break; } }
+  if (cyc) errs.push("Die Kette hat kein Ende: Ein next-Verweis zeigt im Kreis (z. B. auf den eigenen Knoten).");
+  else if (chain.join("|")!==g.chain.join("|")) errs.push("Die Kette ab <code>first</code> lautet <b>"+(chain.length?esc(chain.join(" → ")):"(leer)")+"</b>, sie soll aber <b>"+g.chain.join(" → ")+"</b> lauten.");
+  var lastL = st.vars.last ? st.nodes[st.vars.last].label : null;
+  if (lastL!==g.last) errs.push("<code>last</code> zeigt auf "+(lastL?"„"+esc(lastL)+"“":"<code>null</code>")+", soll aber auf „"+g.last+"“ zeigen.");
+  else if (st.vars.last && st.nodes[st.vars.last].next!==null) errs.push("Der letzte Knoten muss <code>next == null</code> haben.");
+  var curL = st.vars.current ? st.nodes[st.vars.current].label : null;
+  if (curL!==g.current) errs.push("<code>current</code> zeigt auf "+(curL?"„"+esc(curL)+"“":"<code>null</code>")+", soll aber "+(g.current?"auf „"+g.current+"“ zeigen.":"<code>null</code> sein (kein aktuelles Objekt)."));
+  if (g.plistEmpty && (st.vars["pList.first"]!==null || st.vars["pList.last"]!==null || st.vars["pList.current"]!==null)) errs.push("<code>pList</code> muss danach leer sein: <code>pList.first</code>, <code>pList.last</code> und <code>pList.current</code> auf <code>null</code>.");
+  if (errs.length){ fb("fb_sim","bad","Noch nicht am Ziel:<ul class=\"fblist\">"+errs.map(function(x){return "<li>"+x+"</li>";}).join("")+"</ul>Tipp: „Rückgängig“ oder Mission neu starten."); return; }
+  var steps=sim.code.length, opt=sim.m.sol.filter(function(l){ return l.indexOf("war hier schon")<0; }).length;
+  var best = S.sim[sim.m.id];
+  if (!best || steps<best){ S.sim[sim.m.id]=steps; save(); }
+  fb("fb_sim","ok","<b>Mission erfüllt</b> mit "+steps+" Anweisungen"+(steps<=opt?" – optimal!":" (es geht auch mit "+opt+")")+".<br><br><b>Musterlösung:</b><pre class=\"code\" style=\"margin:6px 0\">"+esc(sim.m.sol.join("\n"))+"</pre>"+sim.m.note);
+  markDone(sim.m.id);
+  renderMissionBar();
+};
+simStart(S.simMission || "m1");
+
+/* =====================================================================
+   Kapitel 5: Java-Luecken (Pruefung per Textvergleich, kein Compiler)
+   ===================================================================== */
+function norm(s){
+  return String(s).replace(/ /g," ").trim().replace(/\bthis\s*\.\s*/g,"").replace(/\s+/g," ").replace(/\s*([^\w\s])\s*/g,"$1");
+}
+var GAPS = {
+  a1:{w:24, sol:"private ListNode next;", acc:["private ListNode next;"], tip:"Ein Attribut <code>next</code>, das auf den nächsten <b>Knoten</b> verweist. Attribute sind <code>private</code>."},
+  a2:{w:24, sol:"contentObject = pContent;", acc:["contentObject = pContent;"], tip:"Das Attribut <code>contentObject</code> bekommt den Wert des Parameters."},
+  a3:{w:14, sol:"return next;", acc:["return next;"], tip:"Die Anfrage liefert den Nachfolger, also das Attribut <code>next</code>."},
+  a4:{w:14, sol:"next = pNext;", acc:["next = pNext;"], tip:"Das Attribut <code>next</code> bekommt den Wert des Parameters <code>pNext</code>."},
+  b1:{w:24, sol:"private ListNode current;", acc:["private ListNode current;"], tip:"Das dritte Attribut der Liste, genau wie <code>first</code> und <code>last</code>."},
+  b2:{w:22, sol:"return first == null;", acc:["return first == null;","return (first == null);","return last == null;","return (last == null);","return null == first;"], tip:"Eine Liste ist leer, wenn es keinen ersten Knoten gibt. Vergleich mit <code>==</code>."},
+  b3:{w:22, sol:"return current != null;", acc:["return current != null;","return (current != null);","return !(current == null);","return null != current;"], tip:"Es gibt ein aktuelles Objekt, wenn <code>current</code> <b>nicht</b> <code>null</code> ist."},
+  c1:{w:14, sol:"!isEmpty()", acc:["!isEmpty()","first != null","isEmpty() == false","!(first == null)","last != null"], tip:"Nur wenn die Liste <b>nicht leer</b> ist. Nur die Bedingung, ohne Semikolon."},
+  c2:{w:18, sol:"current = first;", acc:["current = first;"], tip:"Der erste Knoten wird zum aktuellen Knoten."},
+  c3:{w:14, sol:"hasAccess()", acc:["hasAccess()","current != null","hasAccess() == true","!(current == null)"], tip:"Nur wenn es ein aktuelles Objekt gibt. Dafür gibt es schon eine Anfrage."},
+  c4:{w:32, sol:"current = current.getNextNode();", acc:["current = current.getNextNode();","current = current.next;"], tip:"Der <b>Nachfolger</b> des aktuellen Knotens wird aktuell. Den liefert der Knoten selbst."},
+  c5:{w:32, sol:"return current.getContentObject();", acc:["return current.getContentObject();","return current.contentObject;"], tip:"Zurückgegeben wird der <b>Inhalt</b> des aktuellen Knotens, nicht der Knoten selbst."},
+  d1:{w:16, sol:"pContent != null", acc:["pContent != null","!(pContent == null)","null != pContent"], tip:"Laut Lastenheft passiert bei <code>null</code> nichts. Nur die Bedingung."},
+  d2:{w:42, sol:"ListNode neuerKnoten = new ListNode(pContent);", acc:["ListNode neuerKnoten = new ListNode(pContent);"], tip:"Eine neue lokale Variable <code>neuerKnoten</code> vom Typ <code>ListNode</code>, die einen neuen Knoten mit dem Inhalt <code>pContent</code> bekommt."},
+  d3:{w:14, sol:"isEmpty()", acc:["isEmpty()","first == null","isEmpty() == true","last == null"], tip:"Sonderfall: Die Liste ist noch leer."},
+  d4:{w:20, sol:"first = neuerKnoten;", acc:["first = neuerKnoten;"], tip:"In einer leeren Liste ist der neue Knoten der erste …"},
+  d5:{w:20, sol:"last = neuerKnoten;", acc:["last = neuerKnoten;"], tip:"… und zugleich der letzte."},
+  d6:{w:30, sol:"last.setNextNode(neuerKnoten);", acc:["last.setNextNode(neuerKnoten);","last.next = neuerKnoten;"], tip:"Mission 1: Zuerst wird der neue Knoten an den bisher letzten Knoten angehängt."},
+  d7:{w:20, sol:"last = neuerKnoten;", acc:["last = neuerKnoten;"], tip:"Mission 1: Danach ist der neue Knoten der letzte."},
+  e1:{w:14, sol:"!isEmpty()", acc:["!isEmpty()","first != null","isEmpty() == false","!(first == null)","last != null"], tip:"Wie bei <code>toFirst</code>."},
+  e2:{w:16, sol:"current = last;", acc:["current = last;"], tip:"Der letzte Knoten wird aktuell."},
+  e3:{w:30, sol:"pContent != null && hasAccess()", acc:["pContent != null && hasAccess()","hasAccess() && pContent != null","pContent != null && current != null","current != null && pContent != null"], tip:"<b>Zwei</b> Bedingungen laut Lastenheft, verknüpft mit <code>&amp;&amp;</code>."},
+  e4:{w:32, sol:"current.setContentObject(pContent);", acc:["current.setContentObject(pContent);","current.contentObject = pContent;"], tip:"Der Inhalt des <b>aktuellen Knotens</b> wird ersetzt. Dafür hat der Knoten eine Methode."}
+};
+for (var gk in GAPS){ GAPS[gk].accN = GAPS[gk].acc.map(norm); }
+var K='<span class="kw">', E='</span>', C='<span class="cm">';
+var BLOCKS = [
+  {id:"blkA", tag:"Aufgabe 5.1", title:"Block A · Die innere Klasse ListNode",
+   intro:"Ein Knoten speichert ein Inhaltsobjekt und einen Verweis auf den nächsten Knoten (siehe Implementationsdiagramm).",
+   code: C+'/**\n * Ein Knoten der Liste: Inhalt + Verweis auf den Nachfolger.\n */'+E+'\n'+K+'private class'+E+' ListNode\n{\n    '+K+'private'+E+' ContentType contentObject;\n    {{a1}}\n\n    '+K+'private'+E+' ListNode(ContentType pContent)\n    {\n        {{a2}}\n        next = '+K+'null'+E+';\n    }\n\n    '+K+'public'+E+' ContentType getContentObject()\n    {\n        '+K+'return'+E+' contentObject;\n    }\n\n    '+K+'public'+E+' ListNode getNextNode()\n    {\n        {{a3}}\n    }\n\n    '+K+'public void'+E+' setNextNode(ListNode pNext)\n    {\n        {{a4}}\n    }\n}',
+   gaps:["a1","a2","a3","a4"],
+   tips:["Alle vier Lücken sind vollständige Anweisungen bzw. Deklarationen und enden mit einem Semikolon.","Der Typ des Verweises auf den Nachfolger ist die Klasse selbst: <code>ListNode</code>."]},
+  {id:"blkB", tag:"Aufgabe 5.2", title:"Block B · Attribute, isEmpty, hasAccess",
+   intro:"Die Liste merkt sich drei Knoten. Zwei Anfragen prüfen, ob die Liste leer ist und ob es ein aktuelles Objekt gibt.",
+   code: K+'public class'+E+' List&lt;ContentType&gt;\n{\n    '+C+'// ... innere Klasse ListNode (Block A) ...'+E+'\n\n    '+K+'private'+E+' ListNode first;\n    '+K+'private'+E+' ListNode last;\n    {{b1}}\n\n    '+K+'public'+E+' List()\n    {\n        first = '+K+'null'+E+';\n        last = '+K+'null'+E+';\n        current = '+K+'null'+E+';\n    }\n\n    '+K+'public boolean'+E+' isEmpty()\n    {\n        {{b2}}\n    }\n\n    '+K+'public boolean'+E+' hasAccess()\n    {\n        {{b3}}\n    }',
+   gaps:["b1","b2","b3"],
+   tips:["Eine Anfrage vom Typ <code>boolean</code> kann direkt einen Vergleich zurückgeben: <code>return x == y;</code>","Ruft in <code>isEmpty()</code> nicht <code>isEmpty()</code> auf, das wäre eine Endlosrekursion!"]},
+  {id:"blkC", tag:"Aufgabe 5.3", title:"Block C · toFirst, next, getContent",
+   intro:"Der „Finger“ <code>current</code> wird auf den Anfang gesetzt und weitergerückt. <code>getContent</code> liest den Inhalt an der aktuellen Stelle.",
+   code: '    '+K+'public void'+E+' toFirst()\n    {\n        '+K+'if'+E+' ({{c1}})\n        {\n            {{c2}}\n        }\n    }\n\n    '+K+'public void'+E+' next()\n    {\n        '+K+'if'+E+' ({{c3}})\n        {\n            {{c4}}\n        }\n    }\n\n    '+K+'public'+E+' ContentType getContent()\n    {\n        '+K+'if'+E+' (hasAccess())\n        {\n            {{c5}}\n        }\n        '+K+'else'+E+'\n        {\n            '+K+'return null'+E+';\n        }\n    }',
+   gaps:["c1","c2","c3","c4","c5"],
+   tips:["Lücken in <code>if (…)</code> sind nur Bedingungen ohne Semikolon.","<code>next()</code> ist die Methode der <b>Liste</b>. Der <b>Knoten</b> hat <code>getNextNode()</code>. Wenn <code>current</code> der letzte Knoten ist, liefert <code>getNextNode()</code> <code>null</code>, dann gibt es automatisch kein aktuelles Objekt mehr."]},
+  {id:"blkD", tag:"Aufgabe 5.4", title:"Block D · append",
+   intro:"Aus Mission 1 wird Code. Zusätzlich braucht ihr den Sonderfall <b>leere Liste</b>: Dort gibt es keinen letzten Knoten, an den man anhängen könnte.",
+   code: '    '+K+'public void'+E+' append(ContentType pContent)\n    {\n        '+K+'if'+E+' ({{d1}})\n        {\n            {{d2}}\n            '+K+'if'+E+' ({{d3}})\n            {\n                {{d4}}\n                {{d5}}\n            }\n            '+K+'else'+E+'\n            {\n                {{d6}}\n                {{d7}}\n            }\n        }\n    }',
+   gaps:["d1","d2","d3","d4","d5","d6","d7"], swap:[["d4","d5"]],
+   tips:["Ein neuer Knoten entsteht mit <code>new ListNode(pContent)</code>. Damit ihr ihn weiterverwenden könnt, speichert ihr ihn in einer lokalen Variablen <code>neuerKnoten</code>.","Im Normalfall: genau der Code aus Mission 1 (ohne die erste Zeile)."]}
+];
+var STAR = {id:"blkE", tag:"Sternchenaufgabe", title:"★ Block E · toLast und setContent",
+   intro:"Für Schnelle: Zwei weitere einfache Methoden aus dem Lastenheft.",
+   code: '    '+K+'public void'+E+' toLast()\n    {\n        '+K+'if'+E+' ({{e1}})\n        {\n            {{e2}}\n        }\n    }\n\n    '+K+'public void'+E+' setContent(ContentType pContent)\n    {\n        '+K+'if'+E+' ({{e3}})\n        {\n            {{e4}}\n        }\n    }',
+   gaps:["e1","e2","e3","e4"],
+   tips:["Lest die Beschreibung von <code>setContent</code> im Lastenheft: Wann geschieht <b>nichts</b>?","Und-Verknüpfung in Java: <code>&amp;&amp;</code>"]};
+function gapLabel(g){ return g.toUpperCase(); }
+function renderCode(code){
+  return code.replace(/\{\{(\w+)\}\}/g, function(_,g){
+    return '<span class="gapnum">'+gapLabel(g)+'</span><input class="gap" id="gap_'+g+'" data-g="'+g+'" size="'+GAPS[g].w+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Luecke '+gapLabel(g)+'">';
+  });
+}
+function diagnose(g, val){
+  var v=norm(val), gp=GAPS[g];
+  if (!v) return "Die Lücke ist noch leer.";
+  if (gp.accN.indexOf(v)>=0) return null;
+  if (gp.accN.indexOf(v+";")>=0) return "Fast! Es fehlt das <b>Semikolon</b> am Ende der Anweisung.";
+  if (v.slice(-1)===";" && gp.accN.indexOf(v.slice(0,-1))>=0) return "Fast! Hier steht nur eine Bedingung, also <b>kein Semikolon</b>.";
+  var lower=v.toLowerCase();
+  for (var i=0;i<gp.accN.length;i++){ if (gp.accN[i].toLowerCase()===lower || gp.accN[i].toLowerCase()===lower+";") return "Fast! Achte auf die <b>Groß-/Kleinschreibung</b>, Java unterscheidet z. B. <code>ListNode</code> und <code>listnode</code>."; }
+  if (/\b(head|tail|enqueue|dequeue|front|push|pop|top)\b/.test(v)) return "Das ist Vokabular von Queue oder Stack. Die Liste hat <code>first</code>, <code>last</code>, <code>current</code>.";
+  if (/(^|[^!=<>])=([^=]|$)/.test(v) && /^(c1|c3|d1|d3|e1|e3)$/.test(g)) return "In einer Bedingung vergleicht man mit <code>==</code> bzw. <code>!=</code>. Ein einzelnes <code>=</code> ist eine Zuweisung.";
+  if (/\bNode\b/.test(v) && !/ListNode/.test(v)) return "Die Knotenklasse heißt <code>ListNode</code>.";
+  if (g==="a1" && /^ListNode next;$/.test(v)) return "Attribute sind <code>private</code>.";
+  if (g==="a1" && /ContentType next/.test(v)) return "<code>next</code> verweist auf einen <b>Knoten</b>, nicht auf einen Inhalt: Typ <code>ListNode</code>.";
+  if ((g==="a2" && v==="pContent=contentObject;") || (g==="a4" && v==="pNext=next;")) return "Umgekehrt: Links vom <code>=</code> steht das Attribut, das den Wert bekommt.";
+  if (g==="b1" && /^ListNode current;$/.test(v)) return "Attribute sind <code>private</code>.";
+  if (g==="b2" && /isEmpty\(\)/.test(v)) return "<code>isEmpty()</code> würde sich selbst aufrufen: Endlosrekursion! Prüft stattdessen <code>first</code>.";
+  if (g==="b3" && /hasAccess\(\)/.test(v)) return "<code>hasAccess()</code> würde sich selbst aufrufen: Endlosrekursion! Prüft stattdessen <code>current</code>.";
+  if ((g==="b2"||g==="b3") && !/^return/.test(v)) return "Eine Anfrage muss ihr Ergebnis mit <code>return</code> zurückgeben.";
+  if (g==="c4" && /\.next\(\)/.test(v)) return "<code>next()</code> ist die Methode der Liste. Der Knoten hat <code>getNextNode()</code>.";
+  if (g==="c4" && v==="current=next;") return "<code>next</code> ist ein Attribut des <b>Knotens</b>, nicht der Liste. Fragt den aktuellen Knoten nach seinem Nachfolger.";
+  if (g==="c4" && /first/.test(v)) return "Nicht der Nachfolger von <code>first</code>, sondern der des <b>aktuellen</b> Knotens.";
+  if (g==="c5" && v==="return current;") return "<code>current</code> ist ein Knoten. Nach außen wird nur der <b>Inhalt</b> zurückgegeben (Geheimnisprinzip).";
+  if (g==="c5" && /getContent\(\)/.test(v)) return "<code>getContent()</code> würde sich selbst aufrufen. Der Knoten hat die Methode <code>getContentObject()</code>.";
+  if (g==="d2" && /new ListNode\(\)/.test(v)) return "Der Konstruktor von <code>ListNode</code> erwartet den Inhalt <code>pContent</code>.";
+  if (g==="d2" && /^neuerKnoten=/.test(v)) return "<code>neuerKnoten</code> ist eine <b>neue lokale Variable</b> und muss deklariert werden: Typ davor!";
+  if (g==="d6" && v==="last=neuerKnoten;") return "Reihenfolge! Wenn <code>last</code> schon jetzt umgesetzt wird, kommt ihr an den alten letzten Knoten nicht mehr heran (Mission 1).";
+  if (g==="d6" && /first/.test(v)) return "Angehängt wird hinten, also an den Knoten <code>last</code>.";
+  if (g==="d7" && /setNextNode/.test(v)) return "Das Anhängen passiert in der Zeile davor. Jetzt muss <code>last</code> umgesetzt werden.";
+  if (g==="e3" && /\|\|/.test(v)) return "Beide Bedingungen müssen erfüllt sein: <code>&amp;&amp;</code> statt <code>||</code>.";
+  if (g==="e3" && !/&&/.test(v)) return "Laut Lastenheft gibt es <b>zwei</b> Bedingungen.";
+  if (g==="e4" && /setContent\(/.test(v)) return "<code>setContent</code> würde sich selbst aufrufen. Der Knoten hat die Methode <code>setContentObject</code>.";
+  if (/\b(getNextNode|getContentObject|setNextNode|isEmpty|hasAccess)\b(?!\s*\()/.test(v)) return "Beim Methodenaufruf fehlen die <b>Klammern</b> <code>()</code>.";
+  if (/pcontent/i.test(v) && !/pContent/.test(v)) return "Der Parameter heißt <code>pContent</code>.";
+  return "Noch nicht richtig.";
+}
+function fitGap(inp){ var g=GAPS[inp.dataset.g]; inp.size=Math.max(g.w, inp.value.length+1); }
+function buildBlock(b, host, isStar){
+  var d=document.createElement("div"); d.className="card "+(isStar?"star":"task"); d.id="t_"+b.id;
+  var tipsHtml=b.tips.map(function(t,i){ return '<details class="tip"><summary>Tipp '+(i+1)+'</summary>'+t+'</details>'; }).join("");
+  var gapTips='<details class="tip"><summary>Tipp '+(b.tips.length+1)+': Hinweise zu jeder Lücke</summary><ul class="fblist">'+b.gaps.map(function(g){ return '<li><b>Lücke '+gapLabel(g)+':</b> '+GAPS[g].tip+'</li>'; }).join("")+'</ul></details>';
+  d.innerHTML='<span class="tag">'+b.tag+'</span><span class="done-badge">✓ erledigt</span><h3>'+b.title+'</h3>'+(isStar?'<p class="muted small">Freiwillig, zählt nicht zum Fortschritt, erscheint aber auf der Ergebniskarte.</p>':'')+'<p>'+b.intro+'</p><pre class="code">'+renderCode(b.code)+'</pre>'+
+    '<div class="blockbar"><button class="btn primary" data-act="check">Prüfen</button><button class="btn small" data-act="sol" disabled title="nach 3 Prüfversuchen verfügbar">Lösung zeigen</button><span class="muted small" data-act="info"></span></div>'+
+    '<div class="fb" id="fb_'+b.id+'"></div>'+tipsHtml+gapTips;
+  host.appendChild(d);
+  d.querySelectorAll("details.tip").forEach(function(det,i){
+    det.addEventListener("toggle",function(){ if(det.open){ S.hints[b.id]=Math.max(S.hints[b.id]||0,i+1); save(); renderResult(); } });
+  });
+  b.gaps.forEach(function(g){
+    var inp=$("gap_"+g);
+    if (S.gapVals[g]!==undefined) inp.value=S.gapVals[g];
+    inp.addEventListener("input",function(){ S.gapVals[g]=inp.value; save(); inp.classList.remove("ok","bad"); fitGap(inp); });
+    inp.addEventListener("keydown",function(e){ if(e.key==="Enter") d.querySelector('[data-act="check"]').click(); });
+    fitGap(inp);
+  });
+  var solBtn=d.querySelector('[data-act="sol"]'), info=d.querySelector('[data-act="info"]');
+  function updSol(){ var t=S.tries[b.id]||0; solBtn.disabled = !!S.done[b.id] || t<3; info.textContent = S.done[b.id]?"": (t<3? "Prüfversuche: "+t+" (Lösung ab 3)":""); }
+  d.querySelector('[data-act="check"]').onclick=function(){
+    var res={};
+    b.gaps.forEach(function(g){ res[g]=diagnose(g, $("gap_"+g).value); });
+    (b.swap||[]).forEach(function(pr){ // vertauschte, aber gleichwertige Zeilen akzeptieren
+      var x=$("gap_"+pr[0]).value, y=$("gap_"+pr[1]).value;
+      if (res[pr[0]]!==null && res[pr[1]]!==null && diagnose(pr[0], y)===null && diagnose(pr[1], x)===null){ res[pr[0]]=null; res[pr[1]]=null; }
+    });
+    var errs=[], okc=0;
+    b.gaps.forEach(function(g){
+      var inp=$("gap_"+g), msg=res[g]; inp.classList.remove("ok","bad");
+      if (msg===null){ inp.classList.add("ok"); okc++; S.solved[g]=true; }
+      else { inp.classList.add("bad"); errs.push('<li><b>Lücke '+gapLabel(g)+':</b> '+msg+'</li>'); }
+    });
+    if (!errs.length){ fb("fb_"+b.id,"ok","Alle Lücken richtig!"+(S.shown[b.id]?" (mit Lösungshilfe)":"")); markDone(b.id); updateRun(); }
+    else { S.tries[b.id]=(S.tries[b.id]||0)+1; fb("fb_"+b.id,"bad",okc+" von "+b.gaps.length+" Lücken richtig.<ul class=\"fblist\">"+errs.join("")+"</ul>"); }
+    save(); updSol(); renderResult();
+  };
+  solBtn.onclick=function(){
+    if (!confirm("Lösung für diesen Block anzeigen? Das wird auf der Ergebniskarte vermerkt.")) return;
+    S.shown[b.id]=true;
+    b.gaps.forEach(function(g){ var inp=$("gap_"+g); if(diagnose(g, inp.value)!==null){ inp.value=GAPS[g].sol; S.gapVals[g]=inp.value; fitGap(inp);} });
+    save(); renderResult();
+    fb("fb_"+b.id,"hint","Die Lösung ist eingetragen. Lest sie genau und klickt dann auf <b>Prüfen</b>.");
+  };
+  updSol();
+  if (S.done[b.id]){ b.gaps.forEach(function(g){ $("gap_"+g).classList.add("ok"); }); fb("fb_"+b.id,"ok","Alle Lücken richtig!"); }
+}
+BLOCKS.forEach(function(b){ buildBlock(b, $("gapBlocks"), false); });
+buildBlock(STAR, $("starBlock"), true);
+
+/* Testlauf (simuliert) */
+$("codeMain").innerHTML =
+  'List&lt;String&gt; playlist = '+K+'new'+E+' List&lt;String&gt;();\nSystem.out.println(playlist.isEmpty());\nplaylist.append("Flowers");\nplaylist.append("Houdini");\nplaylist.append("Shivers");\nSystem.out.println(playlist.hasAccess());\nplaylist.toFirst();\n'+K+'while'+E+' (playlist.hasAccess())\n{\n    System.out.println("&gt; " + playlist.getContent());\n    playlist.next();\n}\nSystem.out.println(playlist.getContent());';
+function updateRun(){
+  var ok=["blkA","blkB","blkC","blkD"].every(function(x){ return S.done[x]; });
+  $("runBtn").disabled=!ok; $("runHint").textContent = ok ? "bereit" : "erst Block A bis D lösen";
+}
+$("runBtn").onclick=function(){
+  var out=["true","false","> Flowers","> Houdini","> Shivers","null"], o=$("runOut");
+  o.textContent=""; o.classList.add("show"); var i=0;
+  (function step(){ if(i<out.length){ o.textContent+=out[i++]+"\n"; setTimeout(step,350);} else { o.textContent+="\n// Programm beendet. Stimmt das mit eurer Vorhersage ueberein?\n// Zeile 2: false, weil append das aktuelle Objekt NICHT setzt.\n// Letzte Zeile: null, weil next() am Ende kein aktuelles Objekt hinterlaesst."; } })();
+};
+updateRun();
+
+/* =====================================================================
+   Kapitel 6: Quiz, Reflexion, Download, Ergebniskarte
+   ===================================================================== */
+var QUIZ = [
+  {id:"q1", q:"Liste [A, B, C], <code>current</code> auf B. Was gilt nach <code>remove()</code>?", o:[["[A, C], current auf C",1],["[A, C], current auf A",0],["[A, C], kein aktuelles Objekt",0],["[B, C], remove löscht immer das erste Objekt",0]], e:"<code>remove</code> macht den <b>Nachfolger</b> zum aktuellen Objekt."},
+  {id:"q2", q:"Liste [A, B], kein aktuelles Objekt. Was bewirkt <code>insert(\"X\")</code>?", o:[["Nichts.",1],["X wird vorne eingefügt.",0],["X wird hinten angehängt.",0],["Es gibt eine NullPointerException.",0]], e:"Ohne aktuelles Objekt passiert bei <code>insert</code> nichts, außer die Liste ist leer."},
+  {id:"q3", q:"Was gehört in die Schleife <code>while (l.hasAccess()) { System.out.println(l.getContent()); … }</code>, damit sie nicht endlos läuft?", o:[["l.next();",1],["l.toFirst();",0],["l.getContent();",0],["l.toLast();",0]], e:"Erst <code>next()</code> rückt weiter, am Ende liefert <code>hasAccess()</code> dann <code>false</code>."},
+  {id:"q4", q:"Was ist falsch an diesem Code?<pre class=\"code\" style=\"margin:6px 0\">l.toFirst();\nwhile (l.hasAccess())\n{\n    if (l.getContent().equals(\"X\")) { l.remove(); }\n    l.next();\n}</pre>", o:[["Nach remove() wird zusätzlich next() aufgerufen, dadurch wird ein Objekt übersprungen.",1],["remove() darf man in Schleifen nicht aufrufen.",0],["equals muss durch == ersetzt werden.",0],["Nichts, der Code ist korrekt.",0]], e:"<code>remove()</code> rückt schon auf den Nachfolger. Das zusätzliche <code>next()</code> überspringt ihn. Richtig: <code>next()</code> nur im <code>else</code>-Zweig (TODO B4!)."},
+  {id:"q5", q:"Nach <code>a.concat(b)</code> mit zwei nicht leeren Listen gilt:", o:[["b ist leer, a enthält alle Objekte.",1],["b enthält alle Objekte, a ist leer.",0],["a und b enthalten beide alle Objekte.",0],["b bleibt unverändert.",0]], e:"So steht es im Lastenheft: Anschließend wird <code>pList</code> eine leere Liste."},
+  {id:"q6", q:"Was passiert bei<br><code>vorgaenger.setNextNode(neu);</code><br><code>neu.setNextNode(vorgaenger.getNextNode());</code>", o:[["neu zeigt auf sich selbst, der Rest der Kette ist nicht mehr erreichbar.",1],["neu wird korrekt eingefügt.",0],["neu wird am Ende angehängt.",0],["Der Compiler meldet einen Fehler.",0]], e:"Nach der ersten Zeile ist <code>vorgaenger.getNextNode()</code> schon <code>neu</code>. Klassischer Reihenfolgefehler!"},
+  {id:"q7", q:"Wie viele Knoten muss <code>getPrevious</code> bei einer Liste mit <i>n</i> Knoten im schlimmsten Fall ansehen?", o:[["etwa n (linear, O(n))",1],["immer genau 1 (konstant, O(1))",0],["etwa n² (quadratisch)",0],["etwa log n",0]], e:"Deshalb brauchen <code>insert</code> und <code>remove</code> in der Mitte O(n) Schritte, <code>append</code> dank <code>last</code> dagegen nur O(1)."},
+  {id:"q8", q:"Welche Methode ist eine <b>Anfrage</b>?", o:[["getContent()",1],["next()",0],["toFirst()",0],["remove()",0]], e:"Eine Anfrage liefert einen Wert und verändert die Liste nicht."}
+];
+(function buildQuiz(){
+  var host=$("quizList");
+  QUIZ.forEach(function(qq,n){
+    var d=document.createElement("div"); d.className="card task"; d.id="t_"+qq.id;
+    d.innerHTML='<span class="tag">Frage '+(n+1)+' von '+QUIZ.length+'</span><div style="margin:.2em 0 .4em;font-weight:600">'+qq.q+'</div><div class="mc"></div><div class="fb" id="fb_'+qq.id+'"></div>';
+    host.appendChild(d);
+    var mc=d.querySelector(".mc");
+    shuffleIdx(qq.o.length, n*7+3).forEach(function(i){
+      var o=qq.o[i], b=document.createElement("button"); b.innerHTML=o[0]; b.dataset.r=o[1];
+      b.onclick=function(){
+        if (S.mcFirst[qq.id]!==undefined) return;
+        S.mcFirst[qq.id]=!!o[1]; save();
+        mc.querySelectorAll("button").forEach(function(x){ x.disabled=true; if(x.dataset.r==="1") x.classList.add("right"); });
+        if(!o[1]) b.classList.add("wrong");
+        fb("fb_"+qq.id, o[1]?"ok":"bad", (o[1]?"<b>Richtig.</b> ":"<b>Leider falsch.</b> ")+qq.e);
+        markDone(qq.id);
+      };
+      mc.appendChild(b);
+    });
+    if (S.mcFirst[qq.id]!==undefined){
+      mc.querySelectorAll("button").forEach(function(x){ x.disabled=true; if(x.dataset.r==="1") x.classList.add("right"); });
+      fb("fb_"+qq.id, S.mcFirst[qq.id]?"ok":"bad", (S.mcFirst[qq.id]?"<b>Richtig.</b> ":"<b>Leider falsch.</b> ")+qq.e);
+    }
+  });
+})();
+$("refText").value=S.ref||"";
+function refUpd(){
+  var n=$("refText").value.trim().length; S.ref=$("refText").value; save();
+  $("refCount").textContent=n+" Zeichen (mind. 80)";
+  if (n>=80) markDone("k6_ref");
+  else if (S.done.k6_ref){ delete S.done.k6_ref; save(); $("t_k6_ref").classList.remove("is-done"); refreshProgress(); }
+  renderResult();
+}
+$("refText").addEventListener("input", refUpd);
+$("refCount").textContent=(S.ref||"").trim().length+" Zeichen (mind. 80)";
+
+/* Download des BlueJ-Projekts (eingebettetes ZIP, funktioniert offline) */
+var ZIP_B64 = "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";
+var UNLOCK = ["m1","m2","m3","m4","m5","m6","blkA","blkB","blkC","blkD"];
+var UNLOCK_NAMES = {m1:"Mission 1 (append)",m2:"Mission 2 (insert Mitte)",m3:"Mission 3 (insert vorne)",m4:"Mission 4 (remove Mitte)",m5:"Mission 5 (remove hinten)",m6:"Mission 6 (remove vorne)",blkA:"Java Block A",blkB:"Java Block B",blkC:"Java Block C",blkD:"Java Block D"};
+function unlocked(){ return TEACHER || UNLOCK.every(function(x){ return S.done[x]; }); }
+function renderDownload(){
+  var box=$("dlBox"); if (!box) return;
+  if (unlocked()){
+    box.className="dl noprint open";
+    box.innerHTML='<div class="lock">🔓</div><h3 style="margin:.2em 0">Freigeschaltet: Das BlueJ-Projekt wartet auf euch</h3>'+
+      '<p style="margin:.4em 0 1em">Lena: „Starke Einarbeitung! Hier ist das Projekt. Die einfachen Methoden sind schon drin, genau so, wie ihr sie in Kapitel 5 geschrieben habt.“</p>'+
+      '<button class="btn primary" id="dlBtn">⬇ StreamBox_Playlist.zip herunterladen</button>'+
+      '<p class="small muted" style="margin:1em 0 0">ZIP-Datei entpacken (Rechtsklick → „Alle extrahieren“), dann in BlueJ: <b>Projekt → Projekt öffnen …</b> → Ordner <code>StreamBox_Playlist</code>. Die Aufgaben stehen in <code>README.TXT</code> und als <code>TODO</code> im Code.</p>';
+    $("dlBtn").onclick=downloadZip;
+    S.unlockedAt = S.unlockedAt || Date.now(); save();
+  } else {
+    var miss=UNLOCK.filter(function(x){ return !S.done[x]; });
+    box.className="dl noprint";
+    box.innerHTML='<div class="lock">🔒</div><h3 style="margin:.2em 0">Noch gesperrt</h3><p style="margin:.3em 0">Das Projekt wird frei, sobald ihr Folgendes erledigt habt:</p><ul>'+miss.map(function(x){ return "<li>"+UNLOCK_NAMES[x]+"</li>"; }).join("")+'</ul>';
+  }
+}
+function downloadZip(){
+  try {
+    var bin=atob(ZIP_B64), arr=new Uint8Array(bin.length);
+    for (var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    var blob=new Blob([arr],{type:"application/zip"});
+    if (window.navigator && window.navigator.msSaveOrOpenBlob){ window.navigator.msSaveOrOpenBlob(blob,"StreamBox_Playlist.zip"); return; }
+    var url=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=url; a.download="StreamBox_Playlist.zip"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 4000);
+    S.downloaded=true; save(); renderResult();
+  } catch(e){ alert("Der Download hat nicht geklappt. Bitte bei der Lehrkraft melden."); }
+}
+
+function renderResult(){
+  var host=$("resultCard"); if(!host) return;
+  var rows="", tot=0, dn=0;
+  MAIN_CH.forEach(function(c){
+    var t=TASKS[c].length, d=TASKS[c].filter(function(x){return S.done[x];}).length; tot+=t; dn+=d;
+    rows+='<tr><td>'+CHAPNAMES[c]+'</td><td>'+d+' / '+t+(d===t?' ✓':'')+'</td></tr>';
+  });
+  var quizOk=QUIZ.filter(function(q){return S.mcFirst[q.id]===true;}).length, quizAns=QUIZ.filter(function(q){return S.mcFirst[q.id]!==undefined;}).length;
+  var gapsAll=[]; BLOCKS.forEach(function(b){ gapsAll=gapsAll.concat(b.gaps); });
+  var gapsOk=gapsAll.filter(function(g){return S.solved[g];}).length;
+  var hintsUsed=0; for (var k in S.hints) if (k!=="blkE") hintsUsed+=S.hints[k];
+  var solShown=BLOCKS.filter(function(b){return S.shown[b.id];}).map(function(b){return b.id.replace("blk","");});
+  if (S.shown.k3_dg) solShown.unshift("Diagramm");
+  var sims=["m1","m2","m3","m4","m5","m6"].map(function(m){ return S.done[m] ? m.slice(1)+" ✓"+(S.sim[m]?"("+S.sim[m]+")":"") : m.slice(1)+" –"; }).join(" · ");
+  var star=[]; if (S.done.m7) star.push("Mission 7"); if (S.done.blkE) star.push("Block E");
+  var p=Math.round(100*dn/tot), now=new Date();
+  var stamp=now.toLocaleDateString("de-DE")+", "+now.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  var mins=S.start?Math.floor((Date.now()-S.start)/60000):0;
+  host.innerHTML=
+    '<div class="rhead"><div><div class="muted small">Ergebniskarte · StreamBox-Onboarding Liste · Informatik LK Q1</div><div style="font-size:1.25rem;font-weight:700">'+esc(S.name||"(kein Name)")+'</div><div class="muted small">'+stamp+' · Arbeitszeit '+mins+' Min.</div></div><div style="text-align:right"><div class="big">'+p+' %</div><div class="muted small">'+dn+' von '+tot+' Aufgaben</div></div></div>'+
+    '<div class="tblwrap"><table><tr><th>Kapitel</th><th>erledigt</th></tr>'+rows+
+    '<tr><td>Implementationsdiagramm, Fehlversuche</td><td>'+(S.done.k3_dg?S.dgTries:"–")+'</td></tr>'+
+    '<tr><td>Simulator-Missionen (Anweisungen)</td><td style="white-space:normal">'+sims+'</td></tr>'+
+    '<tr><td>Java-Lücken (A–D)</td><td>'+gapsOk+' / '+gapsAll.length+'</td></tr>'+
+    '<tr><td>Quiz, beim ersten Versuch richtig</td><td>'+quizOk+' / '+QUIZ.length+(quizAns<QUIZ.length?' ('+quizAns+' beantwortet)':'')+'</td></tr>'+
+    '<tr><td>Tipps zu Java geöffnet</td><td>'+hintsUsed+'</td></tr>'+
+    '<tr><td>Lösung angezeigt</td><td>'+(solShown.length?solShown.join(", "):"keine")+'</td></tr>'+
+    '<tr><td>★ Zusatz</td><td>'+(star.length?star.join(", "):"–")+'</td></tr>'+
+    '<tr><td>BlueJ-Projekt</td><td>'+(S.downloaded?"heruntergeladen":(unlocked()?"freigeschaltet":"gesperrt"))+'</td></tr></table></div>'+
+    '<div style="margin-top:10px"><div class="muted small">Reflexion</div><div style="white-space:pre-wrap;border-left:3px solid var(--accent);padding-left:10px;margin-top:4px">'+(S.ref?esc(S.ref):'<i class="muted">noch nicht ausgefüllt</i>')+'</div></div>';
+}
+$("resetAll").onclick=function(){
+  if (!confirm("Wirklich ALLES zurücksetzen? Dein Fortschritt geht verloren.")) return;
+  try{ localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+};
+
+/* Start */
+tick(); refreshProgress();
+go(S.name ? (S.chapter||"k1") : "k0");
+})();
+</script>
+</body>
+</html>
