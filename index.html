@@ -69,6 +69,11 @@ section.chapter.active{display:block}
 .card h3:first-child,.card h4:first-child{margin-top:0}
 .tag{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);margin-bottom:4px}
 .card.star .tag{color:var(--warn)}
+.tbar{background:var(--warn-soft);border-top:1px solid var(--warn);color:var(--ink)}
+.tbar-inner{max-width:1080px;margin:0 auto;padding:6px 16px;display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
+.tbar-inner b{color:var(--warn)}
+.tbtns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tsol{float:right;margin:-4px 0 8px 10px;border-color:var(--warn);color:var(--warn);font-weight:600}
 .done-badge{display:none;font-size:.8rem;font-weight:700;color:var(--ok);margin-left:6px}
 .is-done>.done-badge{display:inline}
 .muted{color:var(--muted)}
@@ -572,7 +577,8 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 /* =====================================================================
    Speicher und Grundfunktionen
    ===================================================================== */
-var KEY = "listeTutorial_StreamBox_SchlossNeuhaus_v1";
+var TEACHER = /lehrkraft|loesung|l%C3%B6sung|lösung/i.test(location.hash);
+var KEY = "listeTutorial_StreamBox_SchlossNeuhaus_v1" + (TEACHER ? "_lehrkraft" : "");
 var S = {name:"", start:null, done:{}, hints:{}, solved:{}, shown:{}, tries:{}, gapVals:{}, mcFirst:{}, ref:"",
          chapter:"k0", qCount:0, dg:{}, dgTries:0, sim:{}, simMission:"m1", maps:{}};
 try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); for (var k in o) S[k] = o[k]; } } catch(e) {}
@@ -580,7 +586,6 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function fb(id, cls, html){ var el=$(id); if(!el) return; el.className="fb show "+cls; el.innerHTML=html; }
-var TEACHER = /lehrkraft/i.test(location.hash);
 
 /* =====================================================================
    Aufgabenliste und Fortschritt
@@ -1072,8 +1077,8 @@ function dgRender(){
     bank.appendChild(b);
   });
   if (!bank.children.length) bank.innerHTML='<span class="muted small">Alle Kärtchen sind verteilt.</span>';
-  $("dgSol").disabled = S.done.k3_dg || S.dgTries<3;
-  $("dgInfo").textContent = S.done.k3_dg ? "" : (S.dgTries<3 ? "Prüfversuche: "+S.dgTries+" (Lösung ab 3)" : "");
+  $("dgSol").disabled = S.done.k3_dg || (S.dgTries<3 && !TEACHER);
+  $("dgInfo").textContent = (S.done.k3_dg || TEACHER) ? "" : (S.dgTries<3 ? "Prüfversuche: "+S.dgTries+" (Lösung ab 3)" : "");
 }
 function dgPlace(tid, zid){
   if (S.done.k3_dg) return;
@@ -1143,7 +1148,7 @@ $("dgCheck").onclick=function(){
 };
 $("dgReset").onclick=function(){ if (S.done.k3_dg) return; S.dg={}; dgSel=null; save(); dgRender(); $("fb_k3_dg").className="fb"; };
 $("dgSol").onclick=function(){
-  if (!confirm("Lösung eintragen? Das wird auf der Ergebniskarte vermerkt.")) return;
+  if (!TEACHER && !confirm("Lösung eintragen? Das wird auf der Ergebniskarte vermerkt.")) return;
   S.shown.k3_dg=true; S.dg={};
   var nm=["t8","t9"], lm=["t10","t11","t12"];
   ZONES.forEach(function(z){
@@ -1504,7 +1509,7 @@ function buildBlock(b, host, isStar){
     fitGap(inp);
   });
   var solBtn=d.querySelector('[data-act="sol"]'), info=d.querySelector('[data-act="info"]');
-  function updSol(){ var t=S.tries[b.id]||0; solBtn.disabled = !!S.done[b.id] || t<3; info.textContent = S.done[b.id]?"": (t<3? "Prüfversuche: "+t+" (Lösung ab 3)":""); }
+  function updSol(){ var t=S.tries[b.id]||0; solBtn.disabled = !!S.done[b.id] || (t<3 && !TEACHER); info.textContent = (S.done[b.id]||TEACHER)?"": (t<3? "Prüfversuche: "+t+" (Lösung ab 3)":""); }
   d.querySelector('[data-act="check"]').onclick=function(){
     var res={};
     b.gaps.forEach(function(g){ res[g]=diagnose(g, $("gap_"+g).value); });
@@ -1523,7 +1528,7 @@ function buildBlock(b, host, isStar){
     save(); updSol(); renderResult();
   };
   solBtn.onclick=function(){
-    if (!confirm("Lösung für diesen Block anzeigen? Das wird auf der Ergebniskarte vermerkt.")) return;
+    if (!TEACHER && !confirm("Lösung für diesen Block anzeigen? Das wird auf der Ergebniskarte vermerkt.")) return;
     S.shown[b.id]=true;
     b.gaps.forEach(function(g){ var inp=$("gap_"+g); if(diagnose(g, inp.value)!==null){ inp.value=GAPS[g].sol; S.gapVals[g]=inp.value; fitGap(inp);} });
     save(); renderResult();
@@ -1668,6 +1673,101 @@ $("resetAll").onclick=function(){
   try{ localStorage.removeItem(KEY);}catch(e){}
   location.reload();
 };
+
+/* =====================================================================
+   Loesungsmodus fuer die Lehrkraft (Link mit #lehrkraft)
+   Eigener Speicher, damit Schuelerstaende auf demselben Geraet unberuehrt bleiben.
+   ===================================================================== */
+if (TEACHER) (function(){
+  if (!S.name){ S.name="Lehrkraft"; S.start=Date.now(); save(); $("nameInput").value=S.name; }
+  var busy=false;
+  function run(steps, delay, done){
+    if (busy) return; busy=true; var i=0;
+    (function nx(){
+      if (i>=steps.length){ busy=false; if (done) done(); return; }
+      try { steps[i++](); } catch(e){ if (window.console) console.warn(e); }
+      if (delay) setTimeout(nx, delay); else nx();
+    })();
+  }
+  function rightAnswer(id){ return [function(){ var b=$("t_"+id).querySelector('.mc button[data-r="1"]'); if (b && !b.disabled) b.click(); }]; }
+  function ticketSteps(){ return [function(){ $("qReset").click(); }].concat(["qRot","qRot","qDel","qRot","qRot"].map(function(x){ return function(){ $(x).click(); }; })); }
+  function mapSteps(){ return [function(){
+    $("mapTable").querySelectorAll("select").forEach(function(s){ s.value=MAP[s.dataset.i][1]; S.maps[s.dataset.i]=s.value; });
+    save(); $("chk_map").click(); }]; }
+  function P(op, arg){ return function(){ $("pgInput").value = arg===undefined ? "" : arg; pgDo(op); }; }
+  function pgSteps(){
+    return [function(){ $("pgReset").click(); $("pgReset2").click(); },
+      P("append","Flowers"), P("append","Houdini"), P("append","Shivers"),
+      P("toLast"), P("getContent"),
+      P("toFirst"), P("next"), P("insert","Levitating"),
+      P("toLast"), P("next"), P("hasAccess"),
+      P("insert","Perfect"),
+      P("toFirst"), P("next"), P("remove"),
+      P("toLast"), P("remove"),
+      P("concat"), function(){ $("pgInput").value=""; }];
+  }
+  function dgSteps(){ return [function(){ if (!S.done.k3_dg){ $("dgSol").onclick(); $("dgCheck").click(); } }]; }
+  function blockSteps(id){ return [function(){ var c=$("t_"+id); if (S.done[id]) return; c.querySelector('[data-act="sol"]').onclick(); c.querySelector('[data-act="check"]').click(); }]; }
+  function simEval(e){
+    if (e==="null") return null;
+    var m=e.match(/^([\w.]+)\.getNextNode\(\)$/);
+    if (m) return sim.st.nodes[sim.st.vars[m[1]]].next;
+    return sim.st.vars[e];
+  }
+  function simExec(l){
+    if (/^ListNode neuerKnoten = new ListNode/.test(l)) return simNew();
+    if (/^ListNode vorgaenger = getPrevious/.test(l)) return simPrev();
+    var g=garbageOf(sim.st), m;
+    if ((m=l.match(/^([\w.]+)\.setNextNode\((.+)\);$/))){ pushUndo(); sim.st.nodes[sim.st.vars[m[1]]].next=simEval(m[2]); }
+    else if ((m=l.match(/^([\w.]+) = (.+);$/))){ pushUndo(); sim.st.vars[m[1]]=simEval(m[2]); }
+    else return;
+    sim.code.push(l); afterStep(g);
+  }
+  function missionSteps(mid){
+    var m=mById(mid), steps=[function(){ simStart(mid); }];
+    m.sol.forEach(function(line){
+      if (line.indexOf("war hier schon")>=0) return;
+      var l=line.replace(/\/\/.*$/,"").trim();
+      steps.push(function(){ simExec(l); });
+    });
+    steps.push(function(){ $("simFinish").click(); });
+    return steps;
+  }
+  /* Karte -> Loesungsschritte (in Kapitelreihenfolge) */
+  var SOLVE = [
+    ["k1","t_k1_q",ticketSteps],["k1","t_k1_mc",function(){return rightAnswer("k1_mc");}],["k1","t_k1_map",mapSteps],
+    ["k2","t_k2_list",pgSteps],["k2","t_pr1",function(){return rightAnswer("pr1");}],["k2","t_pr2",function(){return rightAnswer("pr2");}],["k2","t_pr3",function(){return rightAnswer("pr3");}],
+    ["k3","t_k3_mc1",function(){return rightAnswer("k3_mc1");}],["k3","t_k3_dg",dgSteps],["k3","t_k3_mc2",function(){return rightAnswer("k3_mc2");}],
+    ["k4","t_k4_sim",function(){ return missionSteps(sim.m ? sim.m.id : "m1"); }],["k4","t_k4_mc",function(){return rightAnswer("k4_mc");}],
+    ["k5","t_blkA",function(){return blockSteps("blkA");}],["k5","t_blkB",function(){return blockSteps("blkB");}],["k5","t_blkC",function(){return blockSteps("blkC");}],["k5","t_blkD",function(){return blockSteps("blkD");}],["k5","t_blkE",function(){return blockSteps("blkE");}]
+  ];
+  QUIZ.forEach(function(q){ SOLVE.push(["k6","t_"+q.id,function(){ return rightAnswer(q.id); }]); });
+  var SLOW = {t_k1_q:700, t_k2_list:650, t_k4_sim:900};
+  SOLVE.forEach(function(e){
+    var card=$(e[1]); if (!card) return;
+    var b=document.createElement("button"); b.className="btn small tsol noprint"; b.type="button";
+    b.textContent = e[1]==="t_k4_sim" ? "🔑 Lösung dieser Mission" : (e[1]==="t_k2_list" ? "🔑 Lösung vorführen" : "🔑 Lösung");
+    b.onclick=function(){ run(e[2](), SLOW[e[1]]||0); };
+    card.insertBefore(b, card.firstChild);
+  });
+  function chapterSteps(c){
+    var st=[];
+    SOLVE.forEach(function(e){
+      if (e[0]!==c) return;
+      if (e[1]==="t_k4_sim") ["m1","m2","m3","m4","m5","m6","m7"].forEach(function(mid){ st=st.concat(missionSteps(mid)); });
+      else st=st.concat(e[2]());
+    });
+    if (c==="k4") st.push(function(){ simStart("m1"); });
+    return st;
+  }
+  var bar=document.createElement("div"); bar.className="tbar noprint";
+  bar.innerHTML='<div class="tbar-inner"><b>🔑 Lösungsmodus</b><span class="small">Jede Aufgabe hat einen Knopf „Lösung“. Gespeichert wird getrennt von den Schülerständen.</span>'+
+    '<span class="tbtns"><button class="btn small" id="tChap" type="button">Dieses Kapitel lösen</button><button class="btn small" id="tAll" type="button">Alles lösen</button><button class="btn small" id="tReset" type="button">Leeren</button></span></div>';
+  document.querySelector("header.top").appendChild(bar);
+  $("tChap").onclick=function(){ var c=S.chapter; if (c==="k0") return; run(chapterSteps(c), 0, function(){ window.scrollTo(0,0); }); };
+  $("tAll").onclick=function(){ var st=[]; MAIN_CH.forEach(function(c){ st=st.concat(chapterSteps(c)); }); run(st, 0, function(){ go("k6"); }); };
+  $("tReset").onclick=function(){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); };
+})();
 
 /* Start */
 tick(); refreshProgress();
